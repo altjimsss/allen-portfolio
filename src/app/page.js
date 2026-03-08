@@ -49,32 +49,42 @@ export default function Page() {
   useGSAP(() => {
     if (!containerRef.current) return;
     
-    const sections = containerRef.current.querySelectorAll("section");
+    const sections = gsap.utils.toArray("section", containerRef.current);
+
     sections.forEach((section, index) => {
       const container = section.querySelector(".container");
       
-      if (!container) return;
+      // Ensure sections have increasing z-index so they stack correctly
+      gsap.set(section, { zIndex: index });
 
-      gsap.to(container, {
-        rotation: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          start: "top bottom",
-          end: "top 20%",
-          scrub: true,
-        },
-      });
-
-      // Scroll animation that "earns its pin" - pin when section reaches top
+      // Pin each section when it reaches the top
+      // pinSpacing: false allows sections to stack on top of each other
       ScrollTrigger.create({
         trigger: section,
         start: "top top",
-        end: () => `+=${section.offsetHeight}`,
+        end: () => `+=${window.innerHeight}`,
         pin: true,
         pinSpacing: false,
-        scrub: false,
+        anticipatePin: 1,
       });
+
+      // Animate the container from right to left (except for the first section)
+      // This creates the horizontal sliding effect as the section scrolls into view
+      if (index > 0 && container) {
+        gsap.fromTo(container,
+          { xPercent: 100 },
+          {
+            xPercent: 0,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top bottom",
+              end: "top top",
+              scrub: true,
+            }
+          }
+        );
+      }
     });
   }, { scope: containerRef });
   
