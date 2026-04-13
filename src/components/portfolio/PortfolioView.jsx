@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import SharpStar from "./SharpStar";
 import DecryptedText from "../ui/decrypted-text";
 import {
@@ -13,6 +14,15 @@ import {
   STATS,
   TIMELINE_EVENTS,
 } from "./constants";
+
+const NAV_BRAND = "ALLENS SPACE";
+
+const SVG3D = dynamic(
+  () => import("3dsvg").then((module) => module.SVG3D),
+  { ssr: false }
+);
+
+const HERO_BACKGROUND_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><path d="M48,48L60,48L60,60L48,60L48,48Z M132,48L144,48L144,60L132,60L132,48Z M60,60L72,60L72,72L84,72L96,72L108,72L120,72L120,60L132,60L132,72L144,72L144,84L156,84L156,96L168,96L168,108L168,120L168,132L156,132L156,120L156,108L144,108L144,120L144,132L132,132L132,120L120,120L108,120L96,120L84,120L72,120L60,120L60,132L48,132L48,120L48,108L36,108L36,120L36,132L24,132L24,120L24,108L24,96L36,96L36,84L48,84L48,72L60,72L60,60Z M60,84L72,84L72,96L60,96L60,84Z M120,84L132,84L132,96L120,96L120,84Z M60,132L72,132L84,132L84,144L72,144L60,144L60,132Z M108,132L120,132L132,132L132,144L120,144L108,144L108,132Z" fill="black" fill-rule="evenodd"/></svg>`;
 
 function SocialIcon({ name }) {
   if (name === "FACEBOOK") {
@@ -66,6 +76,10 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
 
   const {
     containerRef,
+    floatingLogoRef,
+    navLogoRef,
+    navLogoTargetRef,
+    navBrandTextRef,
     menuRef,
     menuButtonRef,
     menuButtonTextRef,
@@ -94,11 +108,37 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
 
   return (
     <main ref={containerRef}>
+      <div ref={floatingLogoRef} className="floating-3d-logo" aria-hidden="true">
+        <SVG3D
+          svg={HERO_BACKGROUND_SVG}
+          smoothness={1}
+          material="clay"
+          metalness={0}
+          roughness={1}
+          shadow={true}
+          animate="spinFloat"
+          lightIntensity={1.45}
+          ambientIntensity={0.2}
+          width="100%"
+          height="100%"
+          className="hero-interactive-svg"
+        />
+      </div>
+      <div ref={navLogoTargetRef} className="mn-nav_logo_target" aria-hidden="true"></div>
+      <span ref={navBrandTextRef} className="mn-nav_brand" aria-label={NAV_BRAND}>
+        {NAV_BRAND.split("").map((char, index) => (
+          <span
+            key={`${char}-${index}`}
+            className={`brand-letter${char === " " ? " is-space" : ""}`}
+            aria-hidden="true"
+          >
+            {char === " " ? "\u00A0" : char}
+          </span>
+        ))}
+      </span>
+
       <div className="mn-nav">
-        <div className="mn-nav_logo">
-          <img src="/alien.svg" alt="Alien icon" />
-          <span>Allen&apos;s Space</span>
-        </div>
+        <div ref={navLogoRef} className="mn-nav_logo" aria-hidden="true"></div>
         <div className="mn-nav_menu">
           <div
             ref={menuButtonRef}
@@ -253,11 +293,15 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
             <div className="container">
               <div className="feature-media-row">
                 <div className="img website-shot">
+                  {(() => {
+                    const liveUrl = item.liveUrl || "https://portfolio.dev";
+                    return (
+                      <>
                   <div className="website-shot-chrome">
                     <span></span>
                     <span></span>
                     <span></span>
-                    <div className="website-shot-url">https://portfolio.dev</div>
+                    <div className="website-shot-url">{liveUrl}</div>
                     <a
                       className="website-shot-link"
                       href="https://github.com/altjimsss/mabini-tourism"
@@ -275,7 +319,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
                     </a>
                     <a
                       className="website-shot-link"
-                      href="https://portfolio.dev"
+                      href={liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Open portfolio website"
@@ -283,7 +327,21 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
                       &#8599;
                     </a>
                   </div>
-                  <img src={item.image} alt={item.title} />
+                  {item.liveUrl ? (
+                    <div className="website-shot-frame-wrap">
+                      <iframe
+                        className="website-shot-frame"
+                        src={item.liveUrl}
+                        title={`${item.title} live preview`}
+                        loading="lazy"
+                      />
+                    </div>
+                  ) : (
+                    <img src={item.image} alt={item.title} />
+                  )}
+                      </>
+                    );
+                  })()}
                 </div>
                 <aside className="feature-side">
                   {textLoading ? (

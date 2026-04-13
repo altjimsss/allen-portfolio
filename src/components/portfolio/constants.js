@@ -96,6 +96,7 @@ export const FEATURE_SECTIONS = [
   {
     className: "two",
     image: "/image-8.png",
+    liveUrl: "https://mabini-tourism-dun.vercel.app/",
     title: "Web Development",
     description: "Developed a fully responsive tourism web experience with structured content blocks, intuitive booking paths, and clear calls-to-action designed to guide users naturally through discovery and decision-making. The interface was optimized for readability and speed so visitors can quickly explore destinations, compare options, and access essential travel details with minimal friction. Additional UX refinements focused on predictable navigation behavior, stronger visual hierarchy, and mobile-first interaction patterns to improve engagement and reduce drop-off during key user flows.",
   },

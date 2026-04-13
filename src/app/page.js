@@ -18,6 +18,10 @@ gsap.registerPlugin(Observer);
 
 export default function Page() {
   const containerRef = useRef(null);
+  const floatingLogoRef = useRef(null);
+  const navLogoRef = useRef(null);
+  const navLogoTargetRef = useRef(null);
+  const navBrandTextRef = useRef(null);
   const wrapperRef = useRef(null);
   const sectionsRef = useRef([]);
   const projectsSectionRef = useRef(null);
@@ -44,6 +48,7 @@ export default function Page() {
   const phase = useRef("horizontal");
   const scrollProgress = useRef(0);
   const aboutScrollProgress = useRef(0);
+  const logoDockedRef = useRef(false);
 
   /* ── Hero animation refs ── */
   const heroLinesRef = useRef([]);
@@ -274,6 +279,10 @@ export default function Page() {
       const aboutSection = aboutSectionRef.current;
       const aboutScroll = aboutScrollRef.current;
       const footer = footerRef.current;
+      const floatingLogo = floatingLogoRef.current;
+      const navLogo = navLogoRef.current;
+      const navLogoTarget = navLogoTargetRef.current;
+      const navBrandText = navBrandTextRef.current;
       const lastSection = sections[numSections - 1];
 
       const itemHeight = 240;
@@ -335,6 +344,129 @@ export default function Page() {
         width: "100%",
         zIndex: numSections + 20,
       });
+
+      if (navLogo && navBrandText) {
+        gsap.set(navLogo, { autoAlpha: 0 });
+        gsap.set(navBrandText, { autoAlpha: 1, x: 0, display: "block" });
+      }
+
+      function dockHeroLogoToNav() {
+        if (logoDockedRef.current) return;
+        if (!floatingLogo || !navLogo || !navLogoTarget || !navBrandText) return;
+        const brandLetters = navBrandText.querySelectorAll(".brand-letter");
+
+        const floatingRect = floatingLogo.getBoundingClientRect();
+        const targetRect = navLogoTarget.getBoundingClientRect();
+        const moveX =
+          targetRect.left +
+          targetRect.width / 2 -
+          (floatingRect.left + floatingRect.width / 2);
+        const moveY =
+          targetRect.top +
+          targetRect.height / 2 -
+          (floatingRect.top + floatingRect.height / 2);
+        const logoScale = Math.min(
+          targetRect.width / floatingRect.width,
+          targetRect.height / floatingRect.height
+        );
+
+        const logoTl = gsap.timeline({
+          defaults: { ease: "expo.inOut" },
+          onComplete: () => {
+            logoDockedRef.current = true;
+          },
+        });
+
+        gsap.set(brandLetters, {
+          autoAlpha: 1,
+          x: 0,
+          y: 0,
+          scale: 1,
+          filter: "blur(0px)",
+        });
+        logoTl.set(navLogo, { autoAlpha: 1 }, 0);
+        logoTl.to(
+          floatingLogo,
+          {
+            x: moveX,
+            y: moveY,
+            scale: logoScale,
+            duration: 1.75,
+          },
+          0
+        );
+        logoTl.to(
+          navBrandText,
+          { autoAlpha: 1, x: 0, duration: 0.62, ease: "power2.out" },
+          0.32
+        );
+        logoTl.to(
+          brandLetters,
+          {
+            autoAlpha: 0,
+            y: -10,
+            scale: 0.84,
+            filter: "blur(4px)",
+            duration: 0.3,
+            stagger: { each: 0.035, from: "end" },
+            ease: "power3.in",
+          },
+          1.02
+        );
+        logoTl.to(
+          navBrandText,
+          {
+            x: -10,
+            duration: 0.44,
+            ease: "sine.inOut",
+          },
+          0.98
+        );
+        logoTl.set(navBrandText, { display: "none" }, ">");
+      }
+
+      function restoreHeroLogoFromNav() {
+        if (!logoDockedRef.current) return;
+        if (!floatingLogo || !navBrandText) return;
+        const brandLetters = navBrandText.querySelectorAll(".brand-letter");
+
+        const restoreTl = gsap.timeline({
+          defaults: { ease: "expo.inOut" },
+          onComplete: () => {
+            logoDockedRef.current = false;
+          },
+        });
+
+        restoreTl.set(navBrandText, { display: "block", autoAlpha: 1, x: 0 }, 0);
+        restoreTl.set(
+          brandLetters,
+          { autoAlpha: 0, y: 8, scale: 0.9, filter: "blur(3px)" },
+          0
+        );
+        restoreTl.to(
+          floatingLogo,
+          {
+            x: 0,
+            y: 0,
+            scale: 1,
+            duration: 1.45,
+          },
+          0
+        );
+        restoreTl.to(
+          brandLetters,
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            filter: "blur(0px)",
+            duration: 0.36,
+            stagger: { each: 0.03, from: "start" },
+            ease: "power3.out",
+          },
+          0.55
+        );
+      }
 
       function enterProjects() {
         if (animating.current) return;
@@ -641,6 +773,10 @@ export default function Page() {
         const from = currentIndex.current;
 
         if (direction === 1) {
+          if (from === 0 && target === 1) {
+            dockHeroLogoToNav();
+          }
+
           const tl = gsap.timeline({
             defaults: { duration: SLIDE_DURATION, ease: SLIDE_EASE },
             onComplete: () => {
@@ -658,6 +794,10 @@ export default function Page() {
             );
           }
         } else {
+          if (from === 1 && target === 0) {
+            restoreHeroLogoFromNav();
+          }
+
           const tl = gsap.timeline({
             defaults: { duration: SLIDE_DURATION, ease: SLIDE_EASE },
             onComplete: () => {
@@ -696,6 +836,10 @@ export default function Page() {
 
     const refs = {
     containerRef,
+    floatingLogoRef,
+    navLogoRef,
+    navLogoTargetRef,
+    navBrandTextRef,
     menuRef,
     menuButtonRef,
     menuButtonTextRef,
