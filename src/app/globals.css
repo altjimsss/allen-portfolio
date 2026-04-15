@@ -94,8 +94,8 @@ main {
 
 .one .container { background-color: #f5f5f5; color: #1e1e1c; justify-content: flex-end; padding-bottom: 4rem; }
 .two .container { background-color: var(--base-200); color: rgb(255, 255, 255); --feature-accent: rgb(255, 255, 255); --feature-under-line: #c49f00; --feature-bottom-bg: #b28f00; }
-.three .container { background-color: var(--base-300); color: rgb(32, 233, 79); --feature-accent: rgb(32, 233, 79); --feature-under-line: #6f5fd4; --feature-bottom-bg: #7666de; }
-.four .container { background-color: var(--base-400); color: #84f7ff; --feature-accent: #84f7ff; --feature-under-line: #933638; --feature-bottom-bg: #a53b3d; }
+.three .container { background-color: var(--base-400); color: #84f7ff; --feature-accent: #84f7ff; --feature-under-line: #933638; --feature-bottom-bg: #a53b3d; }
+.four .container { background-color: var(--base-300); color: rgb(32, 233, 79); --feature-accent: rgb(32, 233, 79); --feature-under-line: #6f5fd4; --feature-bottom-bg: #7666de; }
 .five .container { background-color: var(--base-500); color: #c9ffe5; --feature-accent: #c9ffe5; --feature-under-line: #0090a4; --feature-bottom-bg: #0096a9; }
 .six .container { background-color: var(--base-600); color: rgb(233, 32, 189); --feature-accent: rgb(233, 32, 189); --feature-under-line: #9a999b; --feature-bottom-bg: #a9a8a9; }
 
@@ -256,6 +256,71 @@ main {
   color: rgba(255, 255, 255, 0.92);
   margin: 0;
   text-align: justify;
+}
+
+.feature-languages {
+  margin-top: 0.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.feature-languages-title {
+  margin: 0;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+  letter-spacing: 0.02em;
+}
+
+.feature-languages-bar {
+  width: 100%;
+  height: 0.5rem;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid #fff;
+}
+
+.feature-languages-segment {
+  height: 100%;
+  display: block;
+}
+
+.feature-languages-list {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.9rem;
+  row-gap: 0.35rem;
+}
+
+.feature-language-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.feature-language-dot {
+  width: 0.52rem;
+  height: 0.52rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid #fff;
+}
+
+.feature-language-name {
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.feature-language-percent {
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .decrypted-text {

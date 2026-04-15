@@ -295,6 +295,8 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
                 <div className="img website-shot">
                   {(() => {
                     const liveUrl = item.liveUrl || "https://portfolio.dev";
+                    const githubUrl = item.githubUrl || "https://github.com/altjimsss/mabini-tourism";
+                    const githubLabel = item.githubLabel || githubUrl.replace(/^https?:\/\//, "");
                     return (
                       <>
                   <div className="website-shot-chrome">
@@ -304,7 +306,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
                     <div className="website-shot-url">{liveUrl}</div>
                     <a
                       className="website-shot-link"
-                      href="https://github.com/altjimsss/mabini-tourism"
+                      href={githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Open GitHub repository"
@@ -363,13 +365,44 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
                       <DecryptedText text={item.description} />
                     </p>
                   )}
+                  {!textLoading && item.languageStats?.length ? (
+                    <div className="feature-languages">
+                      <p className="feature-languages-title">Languages</p>
+                      <div className="feature-languages-bar" aria-hidden="true">
+                        {item.languageStats.map((lang) => (
+                          <span
+                            key={`${item.className}-${lang.name}`}
+                            className="feature-languages-segment"
+                            style={{ width: `${lang.percent}%`, backgroundColor: lang.color }}
+                          ></span>
+                        ))}
+                      </div>
+                      <div className="feature-languages-list">
+                        {item.languageStats.map((lang) => (
+                          <span key={`${item.className}-legend-${lang.name}`} className="feature-language-item">
+                            <span
+                              className="feature-language-dot"
+                              style={{ backgroundColor: lang.color }}
+                              aria-hidden="true"
+                            ></span>
+                            <span className="feature-language-name">{lang.name}</span>
+                            <span className="feature-language-percent">{lang.percent.toFixed(1)}%</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
                   <a
                     className="feature-side-link"
-                    href="https://github.com/altjimsss/mabini-tourism"
+                    href={item.githubUrl || "https://github.com/altjimsss/mabini-tourism"}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    github.com/altjimsss/mabini-tourism
+                    {item.githubLabel ||
+                      (item.githubUrl || "https://github.com/altjimsss/mabini-tourism").replace(
+                        /^https?:\/\//,
+                        ""
+                      )}
                   </a>
                 </aside>
               </div>
