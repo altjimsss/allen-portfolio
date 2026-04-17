@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import SharpStar from "./SharpStar";
 import DecryptedText from "../ui/decrypted-text";
@@ -23,6 +23,55 @@ const SVG3D = dynamic(
 );
 
 const HERO_BACKGROUND_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><path d="M48,48L60,48L60,60L48,60L48,48Z M132,48L144,48L144,60L132,60L132,48Z M60,60L72,60L72,72L84,72L96,72L108,72L120,72L120,60L132,60L132,72L144,72L144,84L156,84L156,96L168,96L168,108L168,120L168,132L156,132L156,120L156,108L144,108L144,120L144,132L132,132L132,120L120,120L108,120L96,120L84,120L72,120L60,120L60,132L48,132L48,120L48,108L36,108L36,120L36,132L24,132L24,120L24,108L24,96L36,96L36,84L48,84L48,72L60,72L60,60Z M60,84L72,84L72,96L60,96L60,84Z M120,84L132,84L132,96L120,96L120,84Z M60,132L72,132L84,132L84,144L72,144L60,144L60,132Z M108,132L120,132L132,132L132,144L120,144L108,144L108,132Z" fill="black" fill-rule="evenodd"/></svg>`;
+const HERO_FALLBACK_SVG = HERO_BACKGROUND_SVG.replace(
+  'fill="black"',
+  'fill="#b6a13a"'
+);
+const HERO_BACKGROUND_SVG_DATA = `data:image/svg+xml;utf8,${encodeURIComponent(HERO_FALLBACK_SVG)}`;
+
+function LivePreviewFrame({ src, title, fallbackImage }) {
+  const hostRef = useRef(null);
+  const [shouldMountFrame, setShouldMountFrame] = useState(false);
+  const [hasRequestedFrame, setHasRequestedFrame] = useState(false);
+  const [frameError, setFrameError] = useState(false);
+
+  useEffect(() => {
+    if (!hasRequestedFrame || shouldMountFrame) {
+      return;
+    }
+
+    const scheduleMount = () => setShouldMountFrame(true);
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(scheduleMount, { timeout: 1200 });
+      return () => window.cancelIdleCallback(id);
+    }
+
+    const timeoutId = window.setTimeout(scheduleMount, 220);
+    return () => window.clearTimeout(timeoutId);
+  }, [hasRequestedFrame, shouldMountFrame]);
+
+  return (
+    <div
+      ref={hostRef}
+      className="website-shot-frame-wrap"
+      onPointerEnter={() => setHasRequestedFrame(true)}
+      onTouchStart={() => setHasRequestedFrame(true)}
+      onFocus={() => setHasRequestedFrame(true)}
+    >
+      {shouldMountFrame && !frameError ? (
+        <iframe
+          className="website-shot-frame"
+          src={src}
+          title={`${title} live preview`}
+          loading="lazy"
+          onError={() => setFrameError(true)}
+        />
+      ) : (
+        <img src={fallbackImage} alt={title} loading="lazy" decoding="async" />
+      )}
+    </div>
+  );
+}
 
 function SocialIcon({ name }) {
   if (name === "FACEBOOK") {
@@ -67,12 +116,78 @@ function SocialIcon({ name }) {
 }
 
 export default function PortfolioView({ refs, handleMenuToggle }) {
-  const [textLoading, setTextLoading] = useState(true);
+  const [textLoading] = useState(false);
+  const [isPerformanceMode, setIsPerformanceMode] = useState(false);
+  const [shouldRender3D, setShouldRender3D] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setTextLoading(false), 1400);
-    return () => clearTimeout(timer);
+    if (typeof window === "undefined") return;
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const sync = () => {
+      setIsPerformanceMode(motionQuery.matches);
+    };
+
+    sync();
+    motionQuery.addEventListener("change", sync);
+
+    return () => {
+      motionQuery.removeEventListener("change", sync);
+    };
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    let cancelled = false;
+    let idleId;
+    let timeoutId;
+    let bootDelayId;
+
+    const boot3D = async () => {
+      try {
+        await import("3dsvg");
+        if (cancelled) return;
+        window.requestAnimationFrame(() => {
+          if (!cancelled) setShouldRender3D(true);
+        });
+      } catch {
+        if (!cancelled) setShouldRender3D(false);
+      }
+    };
+
+    const scheduleBoot = () => {
+      bootDelayId = window.setTimeout(() => {
+        if (cancelled) return;
+        if ("requestIdleCallback" in window) {
+          idleId = window.requestIdleCallback(boot3D, { timeout: 2400 });
+        } else {
+          timeoutId = window.setTimeout(boot3D, 300);
+        }
+      }, 3200);
+    };
+
+    if (isPerformanceMode) {
+      setShouldRender3D(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    if (document.readyState === "complete") {
+      scheduleBoot();
+    } else {
+      window.addEventListener("load", scheduleBoot, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", scheduleBoot);
+      if (bootDelayId) window.clearTimeout(bootDelayId);
+      if (idleId) window.cancelIdleCallback(idleId);
+      if (timeoutId) window.clearTimeout(timeoutId);
+    };
+  }, [isPerformanceMode]);
 
   const {
     containerRef,
@@ -109,20 +224,36 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
   return (
     <main ref={containerRef}>
       <div ref={floatingLogoRef} className="floating-3d-logo" aria-hidden="true">
-        <SVG3D
-          svg={HERO_BACKGROUND_SVG}
-          smoothness={1}
-          material="clay"
-          metalness={0}
-          roughness={1}
-          shadow={true}
-          animate="spinFloat"
-          lightIntensity={1.45}
-          ambientIntensity={0.2}
-          width="100%"
-          height="100%"
-          className="hero-interactive-svg"
-        />
+        <div className="hero-logo-shell">
+          {isPerformanceMode ? (
+            <img
+              src={HERO_BACKGROUND_SVG_DATA}
+              alt=""
+              className="hero-interactive-svg hero-interactive-fallback"
+              loading="eager"
+              decoding="async"
+            />
+          ) : null}
+
+          {!isPerformanceMode && shouldRender3D ? (
+            <div className="hero-interactive-3d">
+              <SVG3D
+                svg={HERO_BACKGROUND_SVG}
+                smoothness={1}
+                material="clay"
+                metalness={0}
+                roughness={1}
+                shadow={false}
+                animate="spinFloat"
+                lightIntensity={1.35}
+                ambientIntensity={0.2}
+                width="100%"
+                height="100%"
+                className="hero-interactive-svg"
+              />
+            </div>
+          ) : null}
+        </div>
       </div>
       <div ref={navLogoTargetRef} className="mn-nav_logo_target" aria-hidden="true"></div>
       <span ref={navBrandTextRef} className="mn-nav_brand" aria-label={NAV_BRAND}>
@@ -185,8 +316,10 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
           <div className="mn-menu_row">
             <div ref={menuMediaRef} className="mn-menu_row_media">
               <img
-                src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExd2c3dndiMmliZ3lhY2t6dDM5MnFqbTYwcmxlMmJ4bXA2aTcycWY3NiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0MYSgw9ol1zwkuQM/giphy.gif"
+                src="/img 5.png"
                 alt=""
+                loading="lazy"
+                decoding="async"
               />
             </div>
             <div className="mn-menu_row_title">
@@ -205,7 +338,8 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
         style={{
           position: "relative",
           width: "100%",
-          height: "100vh",
+          minHeight: "100vh",
+          height: "100dvh",
           overflow: "hidden",
         }}
       >
@@ -330,16 +464,13 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
                     </a>
                   </div>
                   {item.liveUrl ? (
-                    <div className="website-shot-frame-wrap">
-                      <iframe
-                        className="website-shot-frame"
-                        src={item.liveUrl}
-                        title={`${item.title} live preview`}
-                        loading="lazy"
-                      />
-                    </div>
+                    <LivePreviewFrame
+                      src={item.liveUrl}
+                      title={item.title}
+                      fallbackImage={item.image}
+                    />
                   ) : (
-                    <img src={item.image} alt={item.title} />
+                    <img src={item.image} alt={item.title} loading="lazy" decoding="async" />
                   )}
                       </>
                     );
@@ -361,9 +492,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
                       <span className="text-skeleton short"></span>
                     </div>
                   ) : (
-                    <p className="feature-side-desc">
-                      <DecryptedText text={item.description} />
-                    </p>
+                    <p className="feature-side-desc">{item.description}</p>
                   )}
                   {!textLoading && item.languageStats?.length ? (
                     <div className="feature-languages">
@@ -434,7 +563,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
                     ref={(el) => (stackedImagesRef.current[i] = el)}
                     className="stacked-image-item"
                   >
-                    <img src={project.image} alt={project.title} />
+                    <img src={project.image} alt={project.title} loading="lazy" decoding="async" />
                     <div className="stacked-image-overlay">
                       <span className="stacked-image-number">
                         {String(i + 1).padStart(2, "0")}
@@ -475,7 +604,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
             <div className="about-inner">
               <div className="about-image-col">
                 <div className="about-image-wrapper about-animate">
-                  <img src="/img 4.png" alt="Portrait" />
+                  <img src="/img 4.png" alt="Portrait" loading="lazy" decoding="async" />
                   <div className="about-image-badge about-animate">
                     <span>Available for work</span>
                   </div>
@@ -519,16 +648,16 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
 
                 <div className="timeline-gallery">
                   <div className="timeline-gallery-main">
-                    <img src="/img 2.jpg" alt="Team collaboration moment" />
+                    <img src="/img 2.jpg" alt="Team collaboration moment" loading="lazy" decoding="async" />
                   </div>
                   <div className="timeline-gallery-side">
-                    <img src="/img 3.png" alt="Group event photo" />
+                    <img src="/img 3.png" alt="Group event photo" loading="lazy" decoding="async" />
                     <div className="timeline-gallery-cert">
                       <div className="about-cta timeline-cta">
                         <span className="about-cta-text">Let&apos;s work together</span>
                         <span className="about-cta-arrow">&#8599;</span>
                       </div>
-                      <img src="/img 4.png" alt="Certificates and achievements wall" />
+                      <img src="/img 4.png" alt="Certificates and achievements wall" loading="lazy" decoding="async" />
                     </div>
                   </div>
                 </div>
@@ -544,7 +673,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
                         <p>{item.details}</p>
                       </div>
                       <div className="timeline-media">
-                        <img src={item.image} alt={item.title} />
+                        <img src={item.image} alt={item.title} loading="lazy" decoding="async" />
                       </div>
                     </article>
                   ))}

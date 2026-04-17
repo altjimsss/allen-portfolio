@@ -218,41 +218,56 @@ export default function Page() {
         "-=0.4"
       );
 
-      /* ── Infinite star rotation from center ── */
-      gsap.to(star, {
-        rotation: "+=360",
-        duration: 6,
-        ease: "none",
-        repeat: -1,
-        transformOrigin: "center center",
-      });
+      const isReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const allowAmbientLoops = !isReducedMotion;
 
-      /* ── Gradient color cycle through all base colors ── */
-      const colorTl = gsap.timeline({ repeat: -1 });
+      let spinTween;
+      let colorTl;
 
-      STAR_COLORS.forEach((_, i) => {
-        const nextStop1 = STAR_COLORS[(i + 1) % STAR_COLORS.length];
-        const nextStop2 = STAR_COLORS[(i + 2) % STAR_COLORS.length];
+      if (allowAmbientLoops) {
+        /* ── Infinite star rotation from center ── */
+        spinTween = gsap.to(star, {
+          rotation: "+=360",
+          duration: 6,
+          ease: "none",
+          repeat: -1,
+          transformOrigin: "center center",
+        });
 
-        colorTl.to(
-          stop1,
-          {
-            attr: { "stop-color": nextStop1 },
-            duration: 1.4,
-            ease: "sine.inOut",
-          },
-          i * 1.4
-        );
-        colorTl.to(
-          stop2,
-          {
-            attr: { "stop-color": nextStop2 },
-            duration: 1.4,
-            ease: "sine.inOut",
-          },
-          i * 1.4
-        );
-      });
+        /* ── Gradient color cycle through all base colors ── */
+        colorTl = gsap.timeline({ repeat: -1 });
+
+        STAR_COLORS.forEach((_, i) => {
+          const nextStop1 = STAR_COLORS[(i + 1) % STAR_COLORS.length];
+          const nextStop2 = STAR_COLORS[(i + 2) % STAR_COLORS.length];
+
+          colorTl.to(
+            stop1,
+            {
+              attr: { "stop-color": nextStop1 },
+              duration: 1.4,
+              ease: "sine.inOut",
+            },
+            i * 1.4
+          );
+          colorTl.to(
+            stop2,
+            {
+              attr: { "stop-color": nextStop2 },
+              duration: 1.4,
+              ease: "sine.inOut",
+            },
+            i * 1.4
+          );
+        });
+      }
+
+      return () => {
+        if (spinTween) spinTween.kill();
+        if (colorTl) colorTl.kill();
+      };
     },
     { scope: containerRef }
   );
@@ -288,13 +303,27 @@ export default function Page() {
       const itemHeight = 240;
       const totalItems = 1 + stackedImages.length;
       const totalStackHeight = itemHeight * totalItems;
-      const viewportHeight = window.innerHeight;
-      const maxScroll = Math.max(0, totalStackHeight - viewportHeight);
+      const getMaxScroll = () => {
+        const viewportHeight = window.innerHeight;
+        return Math.max(0, totalStackHeight - viewportHeight);
+      };
 
       const originalParent = lastSection.parentNode;
       const originalNextSibling = lastSection.nextSibling;
 
+      const getPeekAmount = () => {
+        const isMobileLikeViewport = window.innerWidth <= 1100;
+        const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+        if (isMobileLikeViewport || isCoarsePointer) {
+          const visiblePx = Math.max(52, Math.min(74, window.innerWidth * 0.14));
+          const mobilePeek = 100 - (visiblePx / window.innerWidth) * 100;
+          return Math.max(78, Math.min(92, mobilePeek));
+        }
+        return PEEK_AMOUNT;
+      };
+
       sections.forEach((section, i) => {
+        const peekAmount = getPeekAmount();
         gsap.set(section, {
           position: "absolute",
           top: 0,
@@ -302,7 +331,7 @@ export default function Page() {
           width: "100%",
           height: "100%",
           zIndex: i + 1,
-          xPercent: i === 0 ? 0 : i === 1 ? PEEK_AMOUNT : 100,
+          xPercent: i === 0 ? 0 : i === 1 ? peekAmount : 100,
         });
       });
       gsap.set(lastSection, { transformOrigin: "top left" });
@@ -593,6 +622,7 @@ export default function Page() {
 
         const scrollAmount = itemHeight;
         const newProgress = scrollProgress.current + direction * scrollAmount;
+        const maxScroll = getMaxScroll();
 
         if (newProgress < 0) {
           if (scrollProgress.current === 0) {
@@ -773,6 +803,7 @@ export default function Page() {
         const from = currentIndex.current;
 
         if (direction === 1) {
+          const peekAmount = getPeekAmount();
           if (from === 0 && target === 1) {
             dockHeroLogoToNav();
           }
@@ -789,11 +820,12 @@ export default function Page() {
             tl.fromTo(
               sections[target + 1],
               { xPercent: 100 },
-              { xPercent: PEEK_AMOUNT },
+              { xPercent: peekAmount },
               "<"
             );
           }
         } else {
+          const peekAmount = getPeekAmount();
           if (from === 1 && target === 0) {
             restoreHeroLogoFromNav();
           }
@@ -805,7 +837,7 @@ export default function Page() {
               animating.current = false;
             },
           });
-          tl.to(sections[from], { xPercent: PEEK_AMOUNT });
+          tl.to(sections[from], { xPercent: peekAmount });
           if (from + 1 < numSections) {
             tl.to(sections[from + 1], { xPercent: 100 }, "<");
           }

@@ -1,6 +1,4 @@
-@import url("https://fonts.cdnfonts.com/css/newsflash-bb");
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,500;1,600&display=swap");
+﻿@import url("https://fonts.cdnfonts.com/css/newsflash-bb");
 :root {
   --base-100: #8e9487;
   --base-200: #f0c808;
@@ -40,7 +38,7 @@ h1 {
 }
 
 p {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 1.75rem;
   font-weight: 400;
   letter-spacing: -0.025rem;
@@ -148,7 +146,7 @@ main {
 
 .website-shot-url {
   margin-left: 0.4rem;
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.62rem;
   letter-spacing: 0.02em;
   color: rgba(255, 255, 255, 0.62);
@@ -205,6 +203,9 @@ main {
   overflow: hidden;
   border-radius: 0.9rem;
   background: #0b1220;
+  contain: layout paint style;
+  content-visibility: auto;
+  contain-intrinsic-size: 560px 315px;
 }
 
 .website-shot-frame {
@@ -217,6 +218,8 @@ main {
   transform: translate(-0.5%, -1.1%) scale(0.64);
   transform-origin: top left;
   background: #0b1220;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .feature-side {
@@ -234,7 +237,7 @@ main {
 }
 
 .feature-side-label {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -250,7 +253,7 @@ main {
 }
 
 .feature-side-desc {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.85rem;
   line-height: 1.45;
   color: rgba(255, 255, 255, 0.92);
@@ -267,7 +270,7 @@ main {
 
 .feature-languages-title {
   margin: 0;
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.72rem;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.95);
@@ -300,7 +303,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.72rem;
   line-height: 1.1;
   color: rgba(255, 255, 255, 0.9);
@@ -333,7 +336,7 @@ main {
 }
 
 .feature-side-link {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.72rem;
   color: rgba(255, 255, 255, 0.8);
   text-decoration: none;
@@ -457,7 +460,7 @@ main {
 .four .container .col:nth-child(2) { justify-content: space-between; flex-direction: column; }
 
 /* ======================== */
-/* SECTION ONE – HERO       */
+/* SECTION ONE â€“ HERO       */
 /* ======================== */
 
 .one .container {
@@ -465,7 +468,7 @@ main {
   color: #1e1e1c;
   justify-content: flex-end;
   align-items: flex-start;
-  padding: 2rem 16vw 4rem 4rem;
+  padding: 2rem 6vw 4rem 4rem;
 }
 
 .one-content {
@@ -489,6 +492,13 @@ main {
   pointer-events: auto;
   transform-origin: center center;
   will-change: transform, width, height;
+  contain: layout paint;
+}
+
+.hero-logo-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .hero-interactive-svg {
@@ -497,6 +507,20 @@ main {
   transform: none;
   -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 54%, rgba(0, 0, 0, 0) 100%);
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 54%, rgba(0, 0, 0, 0) 100%);
+}
+
+.hero-interactive-fallback {
+  opacity: 0.92;
+  transition: opacity 0.36s ease;
+}
+
+.hero-interactive-fallback.is-hidden {
+  opacity: 0;
+}
+
+.hero-interactive-3d {
+  position: absolute;
+  inset: 0;
 }
 
 .hero-interactive-svg canvas {
@@ -521,7 +545,7 @@ main {
 }
 
 .one-content h1 .script {
-  font-family: "Cormorant Garamond", serif;
+  font-family: var(--font-cormorant), serif;
   font-style: italic;
   font-weight: 300;
   text-transform: none;
@@ -591,11 +615,11 @@ main {
   align-items: center;
   justify-content: center;
   width: 100%;
-  gap: 15rem;
+  gap: clamp(2.25rem, 12vw, 15rem);
 }
 
 .one-socials a {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.03rem;
@@ -713,7 +737,7 @@ main {
 }
 
 .stacked-image-number {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.1rem;
@@ -722,7 +746,7 @@ main {
 }
 
 .stacked-image-overlay h3 {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 1rem;
   font-weight: 500;
   color: #fff;
@@ -742,7 +766,7 @@ main {
 
 .projects-header .projects-label {
   display: block;
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.25rem;
@@ -795,7 +819,7 @@ main {
 .service-item:hover { padding-left: 0.5rem; }
 
 .service-number {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.1rem;
@@ -807,7 +831,7 @@ main {
 .service-item:hover .service-number { opacity: 0.7; }
 
 .service-title {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 1.05rem;
   font-weight: 400;
   letter-spacing: 0.01rem;
@@ -819,7 +843,7 @@ main {
 
 .projects-description { max-width: 420px; }
 .projects-description p {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 1rem;
   line-height: 1.75;
   color: rgba(255, 255, 255, 0.45);
@@ -918,7 +942,7 @@ main {
 .mn-nav_menu_button:hover { transform: scale(1.05); }
 
 .mn-nav_menu_button_text span {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.9rem;
   display: block;
   line-height: 1.2;
@@ -959,7 +983,7 @@ main {
 .mn-menu_row1 { display: flex; justify-content: space-around; }
 
 .mn-menu_row_pages h2 {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: clamp(1.75rem, 3.33vw, 4rem);
   line-height: 1.5;
   font-weight: 400;
@@ -977,7 +1001,7 @@ main {
 }
 
 .mn-menu_row_info span {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 1rem;
   line-height: 1.6;
   display: block;
@@ -1098,7 +1122,7 @@ main {
 }
 
 .about-image-badge span {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0.04rem;
@@ -1132,7 +1156,7 @@ main {
 }
 
 .about-label {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.3rem;
@@ -1149,7 +1173,7 @@ main {
 }
 
 .about-bio {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 1.05rem;
   line-height: 1.85;
   color: rgba(255, 255, 255, 0.5);
@@ -1179,7 +1203,7 @@ main {
 }
 
 .about-stat-label {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.75rem;
   line-height: 1.35;
   text-transform: uppercase;
@@ -1195,7 +1219,7 @@ main {
 }
 
 .about-skill-tag {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0.02rem;
@@ -1243,7 +1267,7 @@ main {
 }
 
 .about-cta-text {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.02rem;
@@ -1264,50 +1288,280 @@ main {
   transform: translate(3px, -3px);
 }
 
+@media screen and (max-width: 1200px) {
+  .projects-left-column {
+    width: 40%;
+  }
+
+  .projects-right-column {
+    padding: 2.8rem 2.6rem;
+  }
+
+  .projects-header {
+    margin-bottom: 2.2rem;
+  }
+
+  .projects-header h1 {
+    font-size: clamp(3.2rem, 8vw, 7.2rem);
+  }
+
+  .services-list {
+    margin-bottom: 2rem;
+    max-width: 100%;
+  }
+
+  .about-content-col {
+    padding: 2.6rem 2.6rem;
+  }
+
+  .timeline-inner {
+    padding: 3rem 2.6rem 2.4rem;
+  }
+
+  .timeline-item {
+    grid-template-columns: 78px 18px minmax(0, 1fr) 190px;
+    gap: 0.9rem;
+  }
+}
+
 @media screen and (max-width: 900px) {
+  :root {
+    --mobile-peek-safe: clamp(2.2rem, 10vw, 3.5rem);
+    --hero-logo-width: min(76vw, 340px);
+    --hero-logo-height: min(40vh, 290px);
+    --hero-logo-top: calc(env(safe-area-inset-top) + 0.9rem);
+  }
+
+  .mn-nav {
+    padding: calc(env(safe-area-inset-top) + 1.7rem) 1rem 0.8rem;
+  }
+
+  .mn-nav_menu {
+    transform: translateY(0);
+  }
+
+  .mn-nav_menu_button {
+    padding: 0.58rem 1.15rem;
+  }
+
+  .mn-nav_menu_button_text span {
+    font-size: 0.82rem;
+  }
+
+  .container {
+    padding: 1rem;
+  }
+
+  .one .container {
+    padding: calc(var(--hero-logo-top) + var(--hero-logo-height) + 0.9rem) calc(1rem + var(--mobile-peek-safe)) 1.1rem 1rem;
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
+  .one-content {
+    width: 100%;
+    max-width: calc(100% - var(--mobile-peek-safe));
+  }
+
+  .one-content h1 {
+    font-size: clamp(2.35rem, 12.8vw, 4.4rem);
+    line-height: 0.92;
+    margin-bottom: 0.45rem;
+  }
+
+  .line-wrap {
+    line-height: 0.92;
+    margin-bottom: 0.35rem;
+  }
+
+  .line {
+    line-height: 0.9;
+  }
+
+  .one-content p {
+    font-size: 0.9rem;
+    line-height: 1.35;
+    margin-bottom: 0.85rem;
+    max-width: min(30ch, 100%);
+  }
+
+  .one-divider {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: 0;
+    margin-bottom: 0.8rem;
+  }
+
+  .one-socials {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.2rem;
+  }
+
+  .one-socials a {
+    font-size: 0.66rem;
+  }
+
+  .one-socials a svg {
+    width: 0.74rem;
+    height: 0.74rem;
+  }
+
+  .two .container > h1,
+  .three .container > h1,
+  .four .container > h1,
+  .five .container > h1,
+  .six .container > h1 {
+    font-size: clamp(2.2rem, 11vw, 3.5rem);
+    line-height: 0.95;
+  }
+
+  .two .container > p,
+  .three .container > p,
+  .four .container > p,
+  .five .container > p,
+  .six .container > p {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .feature-heading-line {
+    width: calc(100% + 2rem);
+    margin: 0.65rem -1rem 0.8rem;
+  }
+
+  .feature-media-row {
+    gap: 0.85rem;
+  }
+
+  .feature-media-row .img {
+    margin-top: 0.75rem;
+    min-height: 0;
+  }
+
+  .feature-side {
+    margin-left: 0;
+    align-self: stretch;
+    padding: 0.75rem 0;
+    gap: 0.55rem;
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 auto;
+  }
+
+  .feature-side-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.11rem;
+    padding: 0.3rem 0.48rem;
+  }
+
+  .feature-side-link {
+    font-size: 0.68rem;
+  }
+
+  .projects-section {
+    flex-direction: column;
+  }
+
+  .projects-left-column {
+    width: 100%;
+    height: 35%;
+    min-height: 260px;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .projects-right-column {
+    width: 100%;
+    height: 65%;
+    padding: 1.5rem 1.25rem 1.4rem;
+    justify-content: flex-start;
+    overflow-y: auto;
+  }
+
+  .projects-header {
+    margin-bottom: 1.1rem;
+  }
+
+  .projects-header .projects-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.16rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .projects-header h1 {
+    font-size: clamp(2.2rem, 12vw, 3.8rem);
+    line-height: 0.95;
+  }
+
+  .services-list {
+    margin-bottom: 1.15rem;
+  }
+
+  .service-item {
+    gap: 0.85rem;
+    padding: 0.7rem 0;
+  }
+
+  .service-title {
+    font-size: 0.85rem;
+  }
+
+  .projects-description p {
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
   .floating-3d-logo {
-    width: min(92vw, 620px);
-    height: min(84vh, 700px);
-    top: clamp(-4rem, -2.8vh, -1.4rem);
-    right: clamp(-3.8rem, -5.2vw, -0.4rem);
+    width: var(--hero-logo-width);
+    height: var(--hero-logo-height);
+    top: var(--hero-logo-top);
+    left: clamp(0.2rem, 2vw, 0.8rem);
+    right: auto;
+    pointer-events: none;
   }
 
   .mn-nav_logo_target {
-    width: clamp(5.8rem, 16vw, 7.4rem);
-    height: clamp(5.8rem, 16vw, 7.4rem);
-    top: -1.75rem;
-    left: 0.8rem;
+    width: clamp(5.3rem, 15vw, 6.8rem);
+    height: clamp(5.3rem, 15vw, 6.8rem);
+    top: calc(env(safe-area-inset-top) - 0.35rem);
+    left: 0.65rem;
   }
 
   .mn-nav_brand {
-    top: 1.8rem;
-    left: clamp(4.6rem, 13.6vw, 6.1rem);
+    top: calc(env(safe-area-inset-top) + 3.4rem);
+    left: 0.8rem;
+    font-size: clamp(1.25rem, 5.2vw, 2rem);
+    max-width: 58vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
     margin-left: 0;
   }
 
   .container .img {
-    width: min(94vw, 460px);
+    width: 100%;
     aspect-ratio: 16/9;
   }
 
   .feature-media-row {
     flex-direction: column;
-    gap: 0.7rem;
+    gap: 0.85rem;
   }
 
   .feature-media-row .img {
-    margin-top: 2rem;
+    margin-top: 0.75rem;
   }
 
   .feature-side {
     width: 100%;
     min-width: 0;
     max-width: none;
-    padding: 0.7rem 0.8rem;
+    padding: 0.75rem 0;
   }
 
   .feature-side-desc {
-    font-size: 0.8rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
   }
 
   .website-shot {
@@ -1351,6 +1605,10 @@ main {
 
   .about-skills { gap: 0.4rem; }
   .about-skill-tag { font-size: 0.7rem; padding: 0.4rem 0.9rem; }
+
+  .timeline-inner {
+    padding: 2rem 1.2rem 1.2rem;
+  }
 }
 
 /* ============================================ */
@@ -1385,7 +1643,7 @@ main {
 }
 
 .timeline-label {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.78rem;
   letter-spacing: 0.24rem;
   text-transform: uppercase;
@@ -1501,7 +1759,7 @@ main {
 }
 
 .timeline-type {
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.12rem;
@@ -1510,7 +1768,7 @@ main {
 
 .timeline-content h3 {
   margin: 0;
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 1.15rem;
   font-weight: 600;
   color: rgba(0, 0, 0, 0.92);
@@ -1519,7 +1777,7 @@ main {
 .timeline-content p {
   margin: 0;
   max-width: 62ch;
-  font-family: "DM Sans", sans-serif;
+  font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.95rem;
   line-height: 1.6;
   color: rgba(0, 0, 0, 0.68);
@@ -1600,3 +1858,4 @@ main {
     line-height: 1.45;
   }
 }
+
