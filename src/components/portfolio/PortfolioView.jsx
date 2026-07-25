@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import SharpStar from "./SharpStar";
-import DecryptedText from "../ui/decrypted-text";
+
 import {
   FEATURE_SECTIONS,
   MENU_LOCATION,
@@ -223,50 +223,8 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
 
   return (
     <main ref={containerRef}>
-      <div ref={floatingLogoRef} className="floating-3d-logo" aria-hidden="true">
-        <div className="hero-logo-shell">
-          {isPerformanceMode ? (
-            <img
-              src={HERO_BACKGROUND_SVG_DATA}
-              alt=""
-              className="hero-interactive-svg hero-interactive-fallback"
-              loading="eager"
-              decoding="async"
-            />
-          ) : null}
-
-          {!isPerformanceMode && shouldRender3D ? (
-            <div className="hero-interactive-3d">
-              <SVG3D
-                svg={HERO_BACKGROUND_SVG}
-                smoothness={1}
-                material="clay"
-                metalness={0}
-                roughness={1}
-                shadow={false}
-                animate="spinFloat"
-                lightIntensity={1.35}
-                ambientIntensity={0.2}
-                width="100%"
-                height="100%"
-                className="hero-interactive-svg"
-              />
-            </div>
-          ) : null}
-        </div>
-      </div>
       <div ref={navLogoTargetRef} className="mn-nav_logo_target" aria-hidden="true"></div>
-      <span ref={navBrandTextRef} className="mn-nav_brand" aria-label={NAV_BRAND}>
-        {NAV_BRAND.split("").map((char, index) => (
-          <span
-            key={`${char}-${index}`}
-            className={`brand-letter${char === " " ? " is-space" : ""}`}
-            aria-hidden="true"
-          >
-            {char === " " ? "\u00A0" : char}
-          </span>
-        ))}
-      </span>
+      <span ref={navBrandTextRef} className="mn-nav_brand" style={{ display: "none" }}></span>
 
       <div className="mn-nav">
         <div ref={navLogoRef} className="mn-nav_logo" aria-hidden="true"></div>
@@ -345,50 +303,70 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
       >
         <section className="one" ref={(el) => (sectionsRef.current[0] = el)}>
           <div className="container">
+            {/* ── 3D Space Invader: anchored top-right of hero panel ── */}
+            <div ref={floatingLogoRef} className="floating-3d-logo" aria-hidden="true">
+              <div className="hero-logo-shell">
+                {isPerformanceMode ? (
+                  <img
+                    src={HERO_BACKGROUND_SVG_DATA}
+                    alt=""
+                    className="hero-interactive-svg hero-interactive-fallback"
+                    loading="eager"
+                    decoding="async"
+                  />
+                ) : null}
+                {!isPerformanceMode && shouldRender3D ? (
+                  <div className="hero-interactive-3d">
+                    <SVG3D
+                      svg={HERO_BACKGROUND_SVG}
+                      smoothness={1}
+                      material="clay"
+                      metalness={0}
+                      roughness={1}
+                      shadow={false}
+                      animate="spinFloat"
+                      lightIntensity={1.35}
+                      ambientIntensity={0.2}
+                      width="100%"
+                      height="100%"
+                      className="hero-interactive-svg"
+                    />
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {/* ── Hero Content ── */}
             <div className="one-content">
               <h1>
                 <span className="line-wrap">
-                  <span
-                    className="line"
-                    ref={(el) => (heroLinesRef.current[0] = el)}
-                  >
-                    let&apos;s make
+                  <span className="line" ref={(el) => (heroLinesRef.current[0] = el)}>
+                    LET&apos;S MAKE
                   </span>
                 </span>
                 <span className="line-wrap">
-                  <span
-                    className="line"
-                    ref={(el) => (heroLinesRef.current[1] = el)}
-                  >
-                    your projects
+                  <span className="line" ref={(el) => (heroLinesRef.current[1] = el)}>
+                    YOUR PROJECTS
                   </span>
                 </span>
                 <span className="line-wrap">
-                  <span
-                    className="line script"
-                    ref={(el) => (heroLinesRef.current[2] = el)}
-                  >
+                  <span className="line script" ref={(el) => (heroLinesRef.current[2] = el)}>
                     unforgettable—
                     <span
                       ref={heroStarRef}
                       className="hero-star"
                       style={{
-                        display: "inline-block",
-                        width: "0.6em",
-                        height: "0.6em",
-                        marginLeft: "0.15em",
-                        verticalAlign: "middle",
+                        width: "0.55em",
+                        height: "0.55em",
+                        marginLeft: "0.12em",
                         transformOrigin: "center center",
+                        flexShrink: 0,
                       }}
                     >
                       <SharpStar
                         stop1Ref={starStop1Ref}
                         stop2Ref={starStop2Ref}
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          display: "block",
-                        }}
+                        style={{ width: "100%", height: "100%", display: "block" }}
                       />
                     </span>
                   </span>
@@ -396,8 +374,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
               </h1>
 
               <p ref={heroParagraphRef}>
-                From concept to creation, every project here is crafted to be
-                distinctive, functional, and built to leave a lasting impression.
+                From concept to creation, every project here is crafted to be distinctive, functional, and built to leave a lasting impression.
               </p>
               <div className="one-divider" ref={heroDividerRef}></div>
               <div className="one-socials">
@@ -421,133 +398,49 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
         {FEATURE_SECTIONS.map((item, index) => (
           <section
             key={item.className}
-            className={`${item.className} ${textLoading ? "is-loading-text" : "is-text-loaded"}`}
+            className={`${item.className} mag-slide ${textLoading ? "is-loading-text" : "is-text-loaded"}`}
             ref={(el) => (sectionsRef.current[index + 1] = el)}
           >
-            <div className="container">
-              <div className="feature-media-row">
-                <div className="img website-shot">
-                  {(() => {
-                    const liveUrl = item.liveUrl || "https://portfolio.dev";
-                    const githubUrl = item.githubUrl || "https://github.com/altjimsss/mabini-tourism";
-                    const githubLabel = item.githubLabel || githubUrl.replace(/^https?:\/\//, "");
-                    return (
-                      <>
-                  <div className="website-shot-chrome">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                    <div className="website-shot-url">{liveUrl}</div>
-                    <a
-                      className="website-shot-link"
-                      href={githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Open GitHub repository"
-                      title="Open GitHub repository"
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path
-                          d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.02c-3.34.73-4.04-1.61-4.04-1.61-.55-1.38-1.34-1.75-1.34-1.75-1.1-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.08 1.84 2.83 1.31 3.52 1 .11-.79.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.91 0-1.31.47-2.39 1.24-3.23-.12-.31-.54-1.55.12-3.23 0 0 1.01-.32 3.3 1.23a11.42 11.42 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.68.24 2.92.12 3.23.77.84 1.24 1.92 1.24 3.23 0 4.6-2.81 5.6-5.49 5.9.43.37.81 1.11.81 2.25v3.33c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                    </a>
-                    <a
-                      className="website-shot-link"
-                      href={liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Open portfolio website"
-                    >
-                      &#8599;
-                    </a>
-                  </div>
-                  {item.liveUrl ? (
-                    <LivePreviewFrame
-                      src={item.liveUrl}
-                      title={item.title}
-                      fallbackImage={item.image}
-                    />
-                  ) : (
-                    <img src={item.image} alt={item.title} loading="lazy" decoding="async" />
-                  )}
-                      </>
-                    );
-                  })()}
-                </div>
-                <aside className="feature-side">
-                  {textLoading ? (
-                    <span className="text-skeleton feature-label-skeleton"></span>
-                  ) : (
-                    <span className="feature-side-label">
-                      <DecryptedText text="Project Snapshot" duration={900} revealSpeed={26} />
-                    </span>
-                  )}
-                  {textLoading ? (
-                    <div className="feature-desc-skeleton">
-                      <span className="text-skeleton"></span>
-                      <span className="text-skeleton"></span>
-                      <span className="text-skeleton"></span>
-                      <span className="text-skeleton short"></span>
-                    </div>
-                  ) : (
-                    <p className="feature-side-desc">{item.description}</p>
-                  )}
-                  {!textLoading && item.languageStats?.length ? (
-                    <div className="feature-languages">
-                      <p className="feature-languages-title">Languages</p>
-                      <div className="feature-languages-bar" aria-hidden="true">
-                        {item.languageStats.map((lang) => (
-                          <span
-                            key={`${item.className}-${lang.name}`}
-                            className="feature-languages-segment"
-                            style={{ width: `${lang.percent}%`, backgroundColor: lang.color }}
-                          ></span>
-                        ))}
-                      </div>
-                      <div className="feature-languages-list">
-                        {item.languageStats.map((lang) => (
-                          <span key={`${item.className}-legend-${lang.name}`} className="feature-language-item">
-                            <span
-                              className="feature-language-dot"
-                              style={{ backgroundColor: lang.color }}
-                              aria-hidden="true"
-                            ></span>
-                            <span className="feature-language-name">{lang.name}</span>
-                            <span className="feature-language-percent">{lang.percent.toFixed(1)}%</span>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ) : null}
-                  <a
-                    className="feature-side-link"
-                    href={item.githubUrl || "https://github.com/altjimsss/mabini-tourism"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {item.githubLabel ||
-                      (item.githubUrl || "https://github.com/altjimsss/mabini-tourism").replace(
-                        /^https?:\/\//,
-                        ""
-                      )}
-                  </a>
-                </aside>
+            {/* ── Solid color background with accent square + index badge ── */}
+            <div className="mag-slide-inner">
+              <div className="mag-pattern-block"></div>
+              <span className="mag-index">0{index + 1}</span>
+            </div>
+
+            {/* ── Magazine Footer Bar ── */}
+            <div className="mag-footer">
+              <div className="mag-footer-meta">
+                <span className="mag-year-pill">{item.year || "2025"}</span>
+                <span className="mag-category">{item.category || "PORTFOLIO PROJECT"}</span>
+                <span className="mag-role">{item.role || "DEVELOPER, DESIGNER"}</span>
               </div>
-              <div className="feature-heading-line" aria-hidden="true"></div>
-              <h1>
-                {textLoading ? (
-                  <span className="text-skeleton feature-title-skeleton"></span>
-                ) : (
-                  item.title
-                )}
-              </h1>
-              {textLoading ? (
-                <span className="text-skeleton feature-caption-skeleton"></span>
-              ) : (
-                <p>Built for speed, clarity, and impact.</p>
-              )}
+              <h1 className="mag-title">{item.title}</h1>
+              <p className="mag-desc">{item.description}</p>
+              {item.languageStats?.length ? (
+                <div className="mag-languages">
+                  <div className="mag-languages-bar">
+                    {item.languageStats.map((lang) => (
+                      <span
+                        key={`${item.className}-${lang.name}`}
+                        className="mag-lang-seg"
+                        style={{ width: `${lang.percent}%`, backgroundColor: lang.color }}
+                      ></span>
+                    ))}
+                  </div>
+                  <div className="mag-languages-list">
+                    {item.languageStats.map((lang) => (
+                      <span key={`${item.className}-legend-${lang.name}`} className="mag-lang-item">
+                        <span
+                          className="mag-lang-dot"
+                          style={{ backgroundColor: lang.color }}
+                        ></span>
+                        <span className="mag-lang-name">{lang.name}</span>
+                        <span className="mag-lang-percent">{lang.percent.toFixed(1)}%</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
           </section>
         ))}

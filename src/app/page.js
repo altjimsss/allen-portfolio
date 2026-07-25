@@ -322,8 +322,26 @@ export default function Page() {
         return PEEK_AMOUNT;
       };
 
+      const getSectionXPercent = (sectionIdx, activeIdx) => {
+        if (sectionIdx === 0) return 0;
+        if (sectionIdx <= activeIdx) return 0;
+
+        // Reference: hero=57% (bigger left), blue=23%, pink=13%, green=7%
+        // xPercents: blue@57, pink@80, green@93
+        if (activeIdx === 0) {
+          if (sectionIdx === 1) return 57;  // blue: 57%→80% = 23vw strip
+          if (sectionIdx === 2) return 80;  // pink: 80%→93% = 13vw strip
+          if (sectionIdx === 3) return 93;  // green: 93%→100% = 7vw strip
+        } else if (activeIdx === 1) {
+          if (sectionIdx === 2) return 80;
+          if (sectionIdx === 3) return 93;
+        } else if (activeIdx === 2) {
+          if (sectionIdx === 3) return 93;
+        }
+        return 100;
+      };
+
       sections.forEach((section, i) => {
-        const peekAmount = getPeekAmount();
         gsap.set(section, {
           position: "absolute",
           top: 0,
@@ -331,7 +349,7 @@ export default function Page() {
           width: "100%",
           height: "100%",
           zIndex: i + 1,
-          xPercent: i === 0 ? 0 : i === 1 ? peekAmount : 100,
+          xPercent: getSectionXPercent(i, 0),
         });
       });
       gsap.set(lastSection, { transformOrigin: "top left" });
@@ -800,48 +818,19 @@ export default function Page() {
         if (target < 0 || target >= numSections) return;
 
         animating.current = true;
-        const from = currentIndex.current;
 
-        if (direction === 1) {
-          const peekAmount = getPeekAmount();
-          if (from === 0 && target === 1) {
-            dockHeroLogoToNav();
-          }
+        const tl = gsap.timeline({
+          defaults: { duration: SLIDE_DURATION, ease: SLIDE_EASE },
+          onComplete: () => {
+            currentIndex.current = target;
+            animating.current = false;
+          },
+        });
 
-          const tl = gsap.timeline({
-            defaults: { duration: SLIDE_DURATION, ease: SLIDE_EASE },
-            onComplete: () => {
-              currentIndex.current = target;
-              animating.current = false;
-            },
-          });
-          tl.to(sections[target], { xPercent: 0 });
-          if (target + 1 < numSections) {
-            tl.fromTo(
-              sections[target + 1],
-              { xPercent: 100 },
-              { xPercent: peekAmount },
-              "<"
-            );
-          }
-        } else {
-          const peekAmount = getPeekAmount();
-          if (from === 1 && target === 0) {
-            restoreHeroLogoFromNav();
-          }
-
-          const tl = gsap.timeline({
-            defaults: { duration: SLIDE_DURATION, ease: SLIDE_EASE },
-            onComplete: () => {
-              currentIndex.current = target;
-              animating.current = false;
-            },
-          });
-          tl.to(sections[from], { xPercent: peekAmount });
-          if (from + 1 < numSections) {
-            tl.to(sections[from + 1], { xPercent: 100 }, "<");
-          }
-        }
+        sections.forEach((section, i) => {
+          const targetX = getSectionXPercent(i, target);
+          tl.to(section, { xPercent: targetX }, 0);
+        });
       }
 
       Observer.create({
