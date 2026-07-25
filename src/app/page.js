@@ -840,7 +840,6 @@ export default function Page() {
         onDown: () => navigate(1),
         tolerance: 70,
         preventDefault: true,
-        wheelSpeed: -1,
       });
 
       return () => {
