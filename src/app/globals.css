@@ -137,7 +137,6 @@ main {
   right: 0;
   background-color: #d9d9d9;
   border-radius: 0;
-  z-index: 1;
 }
 
 /* Contiguous staggered "staircase" — each block starts exactly where the
@@ -611,10 +610,10 @@ main {
   color: #1e1e1c;
   width: 57vw;
   height: 100%;
-  padding: 3.5rem 3.2rem 2.4rem 3.2rem;
+  padding: 2rem 3.2rem 2.4rem 3.2rem;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: flex-start;
   overflow: hidden;
   position: relative;
@@ -628,34 +627,9 @@ main {
   align-items: flex-start;
   width: 100%;
   max-width: 100%;
-}
-
-/* ── 3D Space Invader: upper-right of hero panel ── */
-.floating-3d-logo {
-  position: absolute;
-  top: 1.5rem;
-  right: 3rem;
-  width: clamp(140px, 20vw, 260px);
-  height: clamp(140px, 20vw, 260px);
-  z-index: 3;
-  pointer-events: none;
-  opacity: 1;
-}
-
-.hero-logo-shell,
-.hero-interactive-3d {
-  width: 100%;
-  height: 100%;
-}
-
-.hero-interactive-svg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.hero-interactive-fallback {
-  filter: drop-shadow(0 8px 24px rgba(0,0,0,0.18));
+  flex: 1;
+  min-height: 0;
+  padding-top: 8rem;
 }
 
 /* ── Hero headline ── */
@@ -701,11 +675,13 @@ main {
   font-size: 0.78rem;
   line-height: 1.5;
   color: #1e1e1c;
-  max-width: 85%;
+  width: 100%;
   white-space: normal;
   margin: 0.9rem 0 1.2rem 0;
+  margin-top: auto;
   letter-spacing: 0;
   font-weight: 400;
+  text-align: justify;
 }
 
 /* ── Divider ── */
@@ -968,8 +944,8 @@ main {
   position: fixed;
   top: 0;
   left: 0;
-  width: auto;
-  padding: 1.2rem 1.8rem;
+  width: 57vw;
+  padding: 2.4rem 1.8rem;
   display: flex;
   justify-content: flex-start;
   align-items: center;
@@ -1041,6 +1017,109 @@ main {
   height: 0.5rem;
   border-radius: 50%;
   background-color: var(--mn-alternate);
+}
+
+/* ── Nav Pill (hero navbar) ── */
+.mn-nav_pill {
+  display: flex;
+  align-items: center;
+  background-color: #000;
+  border-radius: 999px;
+  padding: 0.5rem 2.8rem;
+  overflow: hidden;
+  pointer-events: auto;
+  transform: translateY(-0.55rem);
+}
+
+.mn-nav_pill_links {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  white-space: nowrap;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.mn-nav_pill_link {
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+  transition: color 0.2s ease;
+  user-select: none;
+}
+
+.mn-nav_pill_link:hover {
+  color: #fff;
+}
+
+/* ── Menu button inside the nav pill (right end) ── */
+.mn-nav_pill .mn-nav_menu_button {
+  background: transparent;
+  padding: 0.3rem 0 0.3rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+  margin-left: auto;
+  border: none;
+  color: var(--mn-primary);
+}
+
+.mn-nav_pill .mn-nav_menu_button:hover {
+  transform: none;
+}
+
+.mn-nav_pill .mn-nav_menu_pill_text {
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 0.82rem;
+  display: block;
+  line-height: 1.2;
+  color: var(--mn-primary);
+}
+
+.mn-nav_hamburger {
+  width: 1.25rem;
+  height: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.hamburger-line {
+  width: 100%;
+  height: 2.5px;
+  background-color: #e4e8ed;
+  border-radius: 2px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.mn-nav_menu_pill_text {
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 0.82rem;
+  display: block;
+  line-height: 1.2;
+  color: var(--mn-primary);
+}
+
+.mn-nav_menu_pill:hover {
+  transform: translateY(-0.55rem) scale(1.05);
+}
+
+.mn-nav_menu_pill_text {
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 0.82rem;
+  display: block;
+  line-height: 1.2;
+  color: var(--mn-primary);
 }
 
 /* ============================================ */
@@ -1415,9 +1494,6 @@ main {
 @media screen and (max-width: 900px) {
   :root {
     --mobile-peek-safe: clamp(2.2rem, 10vw, 3.5rem);
-    --hero-logo-width: min(76vw, 340px);
-    --hero-logo-height: min(40vh, 290px);
-    --hero-logo-top: calc(env(safe-area-inset-top) + 0.9rem);
   }
 
   .mn-nav {
@@ -1441,7 +1517,7 @@ main {
   }
 
   .one .container {
-    padding: calc(var(--hero-logo-top) + var(--hero-logo-height) + 0.9rem) calc(1rem + var(--mobile-peek-safe)) 1.1rem 1rem;
+    padding: 1rem 1rem 1rem 1rem;
     justify-content: flex-start;
     align-items: flex-start;
   }
@@ -1598,15 +1674,6 @@ main {
   .projects-description p {
     font-size: 0.84rem;
     line-height: 1.55;
-  }
-
-  .floating-3d-logo {
-    width: var(--hero-logo-width);
-    height: var(--hero-logo-height);
-    top: var(--hero-logo-top);
-    left: clamp(0.2rem, 2vw, 0.8rem);
-    right: auto;
-    pointer-events: none;
   }
 
   .mn-nav_logo_target {

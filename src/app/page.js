@@ -18,10 +18,12 @@ gsap.registerPlugin(Observer);
 
 export default function Page() {
   const containerRef = useRef(null);
-  const floatingLogoRef = useRef(null);
   const navLogoRef = useRef(null);
   const navLogoTargetRef = useRef(null);
   const navBrandTextRef = useRef(null);
+  const navPillRef = useRef(null);
+  const navPillLinksRef = useRef(null);
+  const navPillLinkRefs = useRef([]);
   const wrapperRef = useRef(null);
   const sectionsRef = useRef([]);
   const projectsSectionRef = useRef(null);
@@ -40,6 +42,7 @@ export default function Page() {
   const menuMediaRef = useRef(null);
   const menuButtonRef = useRef(null);
   const menuButtonTextRef = useRef(null);
+  const hamburgerRef = useRef(null);
   const tlMenuRef = useRef(null);
   const isMenuOpen = useRef(false);
 
@@ -48,7 +51,7 @@ export default function Page() {
   const phase = useRef("horizontal");
   const scrollProgress = useRef(0);
   const aboutScrollProgress = useRef(0);
-  const logoDockedRef = useRef(false);
+
 
   /* ── Hero animation refs ── */
   const heroLinesRef = useRef([]);
@@ -62,8 +65,9 @@ export default function Page() {
   const handleMenuToggle = () => {
     if (!tlMenuRef.current) return;
     const menuEl = menuRef.current;
-    const buttonEl = menuButtonRef.current;
     const textEl = menuButtonTextRef.current;
+
+    const lines = hamburgerRef.current?.querySelectorAll(".hamburger-line");
 
     if (!isMenuOpen.current) {
       gsap.to(menuEl, {
@@ -72,17 +76,29 @@ export default function Page() {
         clipPath: CLIP_PATH.init,
         ease: "expo.inOut",
       });
-      gsap
-        .timeline()
-        .to(buttonEl, {
-          duration: 0.8,
-          autoAlpha: 0,
-          pointerEvents: "none",
-          onComplete: () => {
-            if (textEl) textEl.textContent = "Close";
-          },
-        })
-        .to(buttonEl, { duration: 0.8, autoAlpha: 1, pointerEvents: "auto" });
+      // Animate hamburger → X
+      if (lines && lines.length === 3) {
+        gsap.to(lines[0], {
+          rotation: 45,
+          y: 6,
+          transformOrigin: "center center",
+          duration: 0.4,
+          ease: "power2.inOut",
+        });
+        gsap.to(lines[1], {
+          opacity: 0,
+          duration: 0.25,
+          ease: "power2.in",
+        });
+        gsap.to(lines[2], {
+          rotation: -45,
+          y: -6,
+          transformOrigin: "center center",
+          duration: 0.4,
+          ease: "power2.inOut",
+        });
+      }
+      if (textEl) textEl.textContent = "Close";
       tlMenuRef.current.play();
     } else {
       gsap.to(menuEl, {
@@ -96,17 +112,29 @@ export default function Page() {
           });
         },
       });
-      gsap
-        .timeline()
-        .to(buttonEl, {
-          duration: 0.8,
-          autoAlpha: 0,
-          pointerEvents: "none",
-          onComplete: () => {
-            if (textEl) textEl.textContent = "Menu";
-          },
-        })
-        .to(buttonEl, { duration: 0.8, autoAlpha: 1, pointerEvents: "auto" });
+      // Animate X → hamburger
+      if (lines && lines.length === 3) {
+        gsap.to(lines[0], {
+          rotation: 0,
+          y: 0,
+          transformOrigin: "center center",
+          duration: 0.4,
+          ease: "power2.inOut",
+        });
+        gsap.to(lines[1], {
+          opacity: 1,
+          duration: 0.25,
+          ease: "power2.out",
+        });
+        gsap.to(lines[2], {
+          rotation: 0,
+          y: 0,
+          transformOrigin: "center center",
+          duration: 0.4,
+          ease: "power2.inOut",
+        });
+      }
+      if (textEl) textEl.textContent = "Menu";
       tlMenuRef.current.reverse(2);
     }
     isMenuOpen.current = !isMenuOpen.current;
@@ -294,7 +322,6 @@ export default function Page() {
       const aboutSection = aboutSectionRef.current;
       const aboutScroll = aboutScrollRef.current;
       const footer = footerRef.current;
-      const floatingLogo = floatingLogoRef.current;
       const navLogo = navLogoRef.current;
       const navLogoTarget = navLogoTargetRef.current;
       const navBrandText = navBrandTextRef.current;
@@ -414,127 +441,55 @@ export default function Page() {
         zIndex: numSections + 20,
       });
 
-      if (navLogo && navBrandText) {
-        gsap.set(navLogo, { autoAlpha: 0 });
-        gsap.set(navBrandText, { autoAlpha: 1, x: 0, display: "block" });
-      }
-
-      function dockHeroLogoToNav() {
-        if (logoDockedRef.current) return;
-        if (!floatingLogo || !navLogo || !navLogoTarget || !navBrandText) return;
-        const brandLetters = navBrandText.querySelectorAll(".brand-letter");
-
-        const floatingRect = floatingLogo.getBoundingClientRect();
-        const targetRect = navLogoTarget.getBoundingClientRect();
-        const moveX =
-          targetRect.left +
-          targetRect.width / 2 -
-          (floatingRect.left + floatingRect.width / 2);
-        const moveY =
-          targetRect.top +
-          targetRect.height / 2 -
-          (floatingRect.top + floatingRect.height / 2);
-        const logoScale = Math.min(
-          targetRect.width / floatingRect.width,
-          targetRect.height / floatingRect.height
-        );
-
-        const logoTl = gsap.timeline({
-          defaults: { ease: "expo.inOut" },
-          onComplete: () => {
-            logoDockedRef.current = true;
-          },
-        });
-
-        gsap.set(brandLetters, {
-          autoAlpha: 1,
-          x: 0,
-          y: 0,
-          scale: 1,
-          filter: "blur(0px)",
-        });
-        logoTl.set(navLogo, { autoAlpha: 1 }, 0);
-        logoTl.to(
-          floatingLogo,
-          {
-            x: moveX,
-            y: moveY,
-            scale: logoScale,
-            duration: 1.75,
-          },
-          0
-        );
-        logoTl.to(
-          navBrandText,
-          { autoAlpha: 1, x: 0, duration: 0.62, ease: "power2.out" },
-          0.32
-        );
-        logoTl.to(
-          brandLetters,
-          {
-            autoAlpha: 0,
-            y: -10,
-            scale: 0.84,
-            filter: "blur(4px)",
-            duration: 0.3,
-            stagger: { each: 0.035, from: "end" },
-            ease: "power3.in",
-          },
-          1.02
-        );
-        logoTl.to(
-          navBrandText,
-          {
-            x: -10,
-            duration: 0.44,
-            ease: "sine.inOut",
-          },
-          0.98
-        );
-        logoTl.set(navBrandText, { display: "none" }, ">");
-      }
-
-      function restoreHeroLogoFromNav() {
-        if (!logoDockedRef.current) return;
-        if (!floatingLogo || !navBrandText) return;
-        const brandLetters = navBrandText.querySelectorAll(".brand-letter");
-
-        const restoreTl = gsap.timeline({
-          defaults: { ease: "expo.inOut" },
-          onComplete: () => {
-            logoDockedRef.current = false;
-          },
-        });
-
-        restoreTl.set(navBrandText, { display: "block", autoAlpha: 1, x: 0 }, 0);
-        restoreTl.set(
-          brandLetters,
-          { autoAlpha: 0, y: 8, scale: 0.9, filter: "blur(3px)" },
-          0
-        );
-        restoreTl.to(
-          floatingLogo,
-          {
-            x: 0,
-            y: 0,
-            scale: 1,
-            duration: 1.45,
-          },
-          0
-        );
-        restoreTl.to(
-          brandLetters,
-          {
-            autoAlpha: 1,
-            y: 0,
-            scale: 1,
-            filter: "blur(0px)",
-            duration: 0.36,
-            stagger: { each: 0.03, from: "start" },
-            ease: "power3.out",
-          },
-          0.55
-        );
+      /* ── Nav pill: init expanded on hero ── */
+      const navPill = navPillRef.current;
+      const navPillLinks = navPillLinksRef.current;
+      const menuButton = menuButtonRef.current;
+      const heroDivider = heroDividerRef.current;
+      let navPillLinksWidth = 0;
+      let navPillExpandedWidth = 0;
+      let menuButtonWidth = 0;
+      let centerOffset = 0;
+      let pillCircleSize = 0;
+      const menuButtonText = menuButtonTextRef.current;
+      if (navPill && navPillLinks && menuButton) {
+        // Measure the divider width for pill expanded width
+        if (heroDivider) {
+          navPillExpandedWidth = heroDivider.offsetWidth;
+        }
+        // Fallback
+        if (navPillExpandedWidth <= 0) {
+          const heroContainer = document.querySelector(".one .container");
+          if (heroContainer) {
+            const containerStyle = getComputedStyle(heroContainer);
+            const padLeft = parseFloat(containerStyle.paddingLeft) || 0;
+            const padRight = parseFloat(containerStyle.paddingRight) || 0;
+            navPillExpandedWidth = heroContainer.offsetWidth - padLeft - padRight;
+          }
+        }
+        if (navPillExpandedWidth <= 0) {
+          navPillExpandedWidth = 600;
+        }
+        // Measure menu button outer width for collapsed state
+        menuButtonWidth = menuButton.offsetWidth;
+        // Calculate offset to center the pill in the nav (pill starts at left corner with flex-start)
+        const navContainer = navPill.parentElement;
+        if (navContainer) {
+          const navStyle = getComputedStyle(navContainer);
+          const navPadLeft = parseFloat(navStyle.paddingLeft) || 0;
+          const navPadRight = parseFloat(navStyle.paddingRight) || 0;
+          const navContentWidth = navContainer.offsetWidth - navPadLeft - navPadRight;
+          centerOffset = Math.max(0, (navContentWidth - navPillExpandedWidth) / 2);
+        }
+        // Set links container to fill pill inner width for even spacing
+        const pillPadLeft = parseFloat(getComputedStyle(navPill).paddingLeft) || 0;
+        navPillLinksWidth = navPillExpandedWidth - pillPadLeft * 2;
+        gsap.set(navPill, { marginLeft: centerOffset + "px", width: navPillExpandedWidth });
+        gsap.set(navPillLinks, { x: 0, width: navPillLinksWidth, opacity: 1 });
+        // Measure pill height for circle collapse size
+        pillCircleSize = navPill.offsetHeight || 40;
+        // Menu button hidden by default on hero
+        gsap.set(menuButton, { opacity: 0, pointerEvents: "none" });
       }
 
       function enterProjects() {
@@ -839,6 +794,92 @@ export default function Page() {
         const target = currentIndex.current + direction;
         if (target < 0 || target >= numSections) return;
 
+        /* ── Nav pill ↔ menu pill animation ── */
+        if (navPill && navPillLinks && navPillLinksWidth > 0 && navPillExpandedWidth > 0 && menuButtonWidth > 0) {
+          const wasHero = currentIndex.current === 0;
+          const isHero = target === 0;
+          if (wasHero && !isHero) {
+            // Leaving hero: right side slides left to make circle menu button at left corner
+            const tl = gsap.timeline();
+            tl.to(navPillLinks, {
+              x: -navPillLinksWidth,
+              opacity: 0,
+              width: 0,
+              minWidth: 0,
+              duration: SLIDE_DURATION * 0.4,
+              ease: "power3.in",
+            });
+            // Hide menu text, collapse pill into a circle
+            if (menuButtonText) {
+              tl.to(menuButtonText, {
+                opacity: 0,
+                width: 0,
+                minWidth: 0,
+                padding: 0,
+                margin: 0,
+                duration: SLIDE_DURATION * 0.15,
+                ease: "power3.in",
+              }, 0);
+            }
+            tl.to(menuButton, {
+              padding: 0,
+              marginLeft: 0,
+              gap: 0,
+              duration: SLIDE_DURATION * 0.2,
+              ease: "power3.in",
+            }, "-=0.05");
+            tl.to(navPill, {
+              marginLeft: "0px",
+              width: pillCircleSize,
+              height: pillCircleSize,
+              padding: 0,
+              justifyContent: "center",
+              duration: SLIDE_DURATION * 0.4,
+              ease: "power3.in",
+            }, "-=0.1");
+            tl.to(menuButton, {
+              opacity: 1,
+              visibility: "visible",
+              pointerEvents: "auto",
+              duration: SLIDE_DURATION * 0.25,
+              ease: "power1.in",
+            }, "-=0.25");
+          } else if (!wasHero && isHero) {
+            // Entering hero: circle slides right, expands to pill, links slide in
+            const tl = gsap.timeline();
+            tl.to(menuButton, {
+              opacity: 0,
+              visibility: "hidden",
+              pointerEvents: "none",
+              duration: SLIDE_DURATION * 0.25,
+              ease: "power3.in",
+            }, 0);
+            tl.to(menuButton, {
+              padding: "0.3rem 0 0.3rem 1.2rem",
+              marginLeft: "auto",
+              gap: "0.5rem",
+              duration: SLIDE_DURATION * 0.2,
+              ease: "power3.out",
+            }, "-=0.15");
+            tl.to(navPill, {
+              marginLeft: centerOffset + "px",
+              width: navPillExpandedWidth,
+              height: "",
+              padding: "0.4rem 2.2rem",
+              justifyContent: "flex-start",
+              duration: SLIDE_DURATION * 0.4,
+              ease: "power3.out",
+            }, "-=0.1");
+            tl.to(navPillLinks, {
+              x: 0,
+              opacity: 1,
+              width: navPillLinksWidth,
+              duration: SLIDE_DURATION * 0.5,
+              ease: "power3.out",
+            }, "-=0.1");
+          }
+        }
+
         animating.current = true;
 
         const tl = gsap.timeline({
@@ -913,13 +954,16 @@ export default function Page() {
 
     const refs = {
     containerRef,
-    floatingLogoRef,
     navLogoRef,
     navLogoTargetRef,
     navBrandTextRef,
+    navPillRef,
+    navPillLinksRef,
+    navPillLinkRefs,
     menuRef,
     menuButtonRef,
     menuButtonTextRef,
+    hamburgerRef,
     menuPagesRef,
     menuInfoRef,
     menuMediaRef,

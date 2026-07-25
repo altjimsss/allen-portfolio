@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import { useState } from "react";
 import SharpStar from "./SharpStar";
 
 import {
@@ -16,18 +15,9 @@ import {
 } from "./constants";
 
 const NAV_BRAND = "ALLENS SPACE";
+const NAV_PILL_LINKS = ["Home", "Projects", "Expertise", "About", "Events", "Contact"];
 
-const SVG3D = dynamic(
-  () => import("3dsvg").then((module) => module.SVG3D),
-  { ssr: false }
-);
 
-const HERO_BACKGROUND_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><path d="M48,48L60,48L60,60L48,60L48,48Z M132,48L144,48L144,60L132,60L132,48Z M60,60L72,60L72,72L84,72L96,72L108,72L120,72L120,60L132,60L132,72L144,72L144,84L156,84L156,96L168,96L168,108L168,120L168,132L156,132L156,120L156,108L144,108L144,120L144,132L132,132L132,120L120,120L108,120L96,120L84,120L72,120L60,120L60,132L48,132L48,120L48,108L36,108L36,120L36,132L24,132L24,120L24,108L24,96L36,96L36,84L48,84L48,72L60,72L60,60Z M60,84L72,84L72,96L60,96L60,84Z M120,84L132,84L132,96L120,96L120,84Z M60,132L72,132L84,132L84,144L72,144L60,144L60,132Z M108,132L120,132L132,132L132,144L120,144L108,144L108,132Z" fill="black" fill-rule="evenodd"/></svg>`;
-const HERO_FALLBACK_SVG = HERO_BACKGROUND_SVG.replace(
-  'fill="black"',
-  'fill="#b6a13a"'
-);
-const HERO_BACKGROUND_SVG_DATA = `data:image/svg+xml;utf8,${encodeURIComponent(HERO_FALLBACK_SVG)}`;
 
 function LivePreviewFrame({ src, title, fallbackImage }) {
   const hostRef = useRef(null);
@@ -117,87 +107,19 @@ function SocialIcon({ name }) {
 
 export default function PortfolioView({ refs, handleMenuToggle }) {
   const [textLoading] = useState(false);
-  const [isPerformanceMode, setIsPerformanceMode] = useState(false);
-  const [shouldRender3D, setShouldRender3D] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    const sync = () => {
-      setIsPerformanceMode(motionQuery.matches);
-    };
-
-    sync();
-    motionQuery.addEventListener("change", sync);
-
-    return () => {
-      motionQuery.removeEventListener("change", sync);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    let cancelled = false;
-    let idleId;
-    let timeoutId;
-    let bootDelayId;
-
-    const boot3D = async () => {
-      try {
-        await import("3dsvg");
-        if (cancelled) return;
-        window.requestAnimationFrame(() => {
-          if (!cancelled) setShouldRender3D(true);
-        });
-      } catch {
-        if (!cancelled) setShouldRender3D(false);
-      }
-    };
-
-    const scheduleBoot = () => {
-      bootDelayId = window.setTimeout(() => {
-        if (cancelled) return;
-        if ("requestIdleCallback" in window) {
-          idleId = window.requestIdleCallback(boot3D, { timeout: 2400 });
-        } else {
-          timeoutId = window.setTimeout(boot3D, 300);
-        }
-      }, 3200);
-    };
-
-    if (isPerformanceMode) {
-      setShouldRender3D(false);
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    if (document.readyState === "complete") {
-      scheduleBoot();
-    } else {
-      window.addEventListener("load", scheduleBoot, { once: true });
-    }
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener("load", scheduleBoot);
-      if (bootDelayId) window.clearTimeout(bootDelayId);
-      if (idleId) window.cancelIdleCallback(idleId);
-      if (timeoutId) window.clearTimeout(timeoutId);
-    };
-  }, [isPerformanceMode]);
 
   const {
     containerRef,
-    floatingLogoRef,
     navLogoRef,
     navLogoTargetRef,
     navBrandTextRef,
+    navPillRef,
+    navPillLinksRef,
+    navPillLinkRefs,
     menuRef,
     menuButtonRef,
     menuButtonTextRef,
+    hamburgerRef,
     menuPagesRef,
     menuInfoRef,
     menuMediaRef,
@@ -228,16 +150,29 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
 
       <div className="mn-nav">
         <div ref={navLogoRef} className="mn-nav_logo" aria-hidden="true"></div>
-        <div className="mn-nav_menu">
+        <div ref={navPillRef} className="mn-nav_pill">
+          <div className="mn-nav_pill_links" ref={navPillLinksRef}>
+            {NAV_PILL_LINKS.map((page, i) => (
+              <span
+                key={page}
+                ref={(el) => (navPillLinkRefs.current[i] = el)}
+                className="mn-nav_pill_link"
+              >
+                {page}
+              </span>
+            ))}
+          </div>
           <div
             ref={menuButtonRef}
             className="mn-nav_menu_button"
             onClick={handleMenuToggle}
           >
-            <div className="mn-nav_menu_button_text">
-              <span ref={menuButtonTextRef}>Menu</span>
+            <span className="mn-nav_menu_pill_text" ref={menuButtonTextRef} style={{ display: "none" }}>Menu</span>
+            <div ref={hamburgerRef} className="mn-nav_hamburger" aria-hidden="true">
+              <span className="hamburger-line"></span>
+              <span className="hamburger-line"></span>
+              <span className="hamburger-line"></span>
             </div>
-            <div className="mn-nav_menu_button_circle"></div>
           </div>
         </div>
       </div>
@@ -303,39 +238,6 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
       >
         <section className="one" ref={(el) => (sectionsRef.current[0] = el)}>
           <div className="container">
-            {/* ── 3D Space Invader: anchored top-right of hero panel ── */}
-            <div ref={floatingLogoRef} className="floating-3d-logo" aria-hidden="true">
-              <div className="hero-logo-shell">
-                {isPerformanceMode ? (
-                  <img
-                    src={HERO_BACKGROUND_SVG_DATA}
-                    alt=""
-                    className="hero-interactive-svg hero-interactive-fallback"
-                    loading="eager"
-                    decoding="async"
-                  />
-                ) : null}
-                {!isPerformanceMode && shouldRender3D ? (
-                  <div className="hero-interactive-3d">
-                    <SVG3D
-                      svg={HERO_BACKGROUND_SVG}
-                      smoothness={1}
-                      material="clay"
-                      metalness={0}
-                      roughness={1}
-                      shadow={false}
-                      animate="spinFloat"
-                      lightIntensity={1.35}
-                      ambientIntensity={0.2}
-                      width="100%"
-                      height="100%"
-                      className="hero-interactive-svg"
-                    />
-                  </div>
-                ) : null}
-              </div>
-            </div>
-
             {/* ── Hero Content ── */}
             <div className="one-content">
               <h1>
@@ -374,7 +276,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
               </h1>
 
               <p ref={heroParagraphRef}>
-                From concept to creation, every project here is crafted to be distinctive, functional, and built to leave a lasting impression.
+                From concept to creation, every project here is crafted to be distinctive, functional, and built to leave a lasting impression. Each piece is thoughtfully designed with meticulous attention to detail, blending creative vision with technical precision to deliver experiences that resonate deeply and stand the test of time.
               </p>
               <div className="one-divider" ref={heroDividerRef}></div>
               <div className="one-socials">
