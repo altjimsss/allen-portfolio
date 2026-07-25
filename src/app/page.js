@@ -323,21 +323,43 @@ export default function Page() {
       };
 
       const getSectionXPercent = (sectionIdx, activeIdx) => {
-        if (sectionIdx === 0) return 0;
-        if (sectionIdx <= activeIdx) return 0;
+        // Right-peek sizes when Blue is active: Pink=13vw (80→93), Green=7vw (93→100)
+        // Left-peek sizes mirror this symmetrically:
+        //   Blue left peek  = 7vw  (same as Green right-peek when Blue active)
+        //   Pink left peek  = 13vw (same as Pink right-peek when Blue active)
+        // Green right-peek when Pink active = 13vw (87→100) — same as Pink when Blue active
 
-        // Reference: hero=57% (bigger left), blue=23%, pink=13%, green=7%
-        // xPercents: blue@57, pink@80, green@93
+        // Section 0 (Hero): active → 0, otherwise off-screen left
+        if (sectionIdx === 0) return activeIdx === 0 ? 0 : -100;
+
+        // Hero active: all slides peek as thin strips on the RIGHT
         if (activeIdx === 0) {
-          if (sectionIdx === 1) return 57;  // blue: 57%→80% = 23vw strip
-          if (sectionIdx === 2) return 80;  // pink: 80%→93% = 13vw strip
-          if (sectionIdx === 3) return 93;  // green: 93%→100% = 7vw strip
-        } else if (activeIdx === 1) {
-          if (sectionIdx === 2) return 80;
-          if (sectionIdx === 3) return 93;
-        } else if (activeIdx === 2) {
-          if (sectionIdx === 3) return 93;
+          if (sectionIdx === 1) return 57;  // blue peek right (57%→80%)
+          if (sectionIdx === 2) return 80;  // pink peek right (80%→93%, 13vw)
+          if (sectionIdx === 3) return 93;  // green peek right (93%→100%, 7vw)
         }
+
+        // Blue active: Blue fills 0→80%, pink=13vw, green=7vw right peeks
+        if (activeIdx === 1) {
+          if (sectionIdx === 1) return 0;   // blue active
+          if (sectionIdx === 2) return 80;  // pink peek right (13vw: 80→93)
+          if (sectionIdx === 3) return 93;  // green peek right (7vw: 93→100)
+        }
+
+        // Pink active: Blue peeks LEFT 7vw (0→7%), Pink fills 7→87%, Green peeks right 13vw (87→100)
+        if (activeIdx === 2) {
+          if (sectionIdx === 1) return 0;   // blue left peek (7vw: 0→7%)
+          if (sectionIdx === 2) return 7;   // pink active, starts at 7%
+          if (sectionIdx === 3) return 87;  // green right peek (13vw: 87→100%) ← matches Pink when Blue active
+        }
+
+        // Green active: Blue=7vw left, Pink=13vw left, Green fills 20→100%
+        if (activeIdx === 3) {
+          if (sectionIdx === 1) return 0;   // blue left peek (7vw: 0→7%)
+          if (sectionIdx === 2) return 7;   // pink left peek (13vw: 7→20%)
+          if (sectionIdx === 3) return 20;  // green active, starts at 20%
+        }
+
         return 100;
       };
 
@@ -827,9 +849,43 @@ export default function Page() {
           },
         });
 
+        // Gray positions based on DISTANCE from active slide — corners always connect.
+        // distance=0 (active):   0%    → 64.2%
+        // distance=1 (neighbor): 64.2% → 79.5%
+        // distance=2 (far):      79.5% → 89.6%
+        const DISTANCE_BLOCKS = [
+          { top: "0%",    height: "64.2%" },
+          { top: "64.2%", height: "15.3%" },
+          { top: "79.5%", height: "10.1%" },
+        ];
+
+        // When Hero is active, right-peek slides use the original staircase
+        // (Blue=37.6%, Pink=64.2%, Green=79.5%) — corners connect at panel boundaries
+        const HERO_RESTING = [
+          { top: "37.6%", height: "26.6%" }, // Blue  ends at 64.2%
+          { top: "64.2%", height: "15.3%" }, // Pink  ends at 79.5%
+          { top: "79.5%", height: "10.1%" }, // Green ends at 89.6%
+        ];
+
         sections.forEach((section, i) => {
           const targetX = getSectionXPercent(i, target);
           tl.to(section, { xPercent: targetX }, 0);
+
+          const block = section.querySelector(".mag-pattern-block");
+          if (block && i > 0) {
+            let blockPos;
+            if (target === 0) {
+              // Hero active: use staircase absolute positions
+              blockPos = HERO_RESTING[i - 1];
+            } else {
+              // Any slide active: use distance-based positions
+              const distance = Math.min(Math.abs(i - target), 2);
+              blockPos = DISTANCE_BLOCKS[distance];
+            }
+            if (blockPos) {
+              tl.to(block, { top: blockPos.top, height: blockPos.height }, 0);
+            }
+          }
         });
       }
 

@@ -103,11 +103,6 @@ main {
 .four  { --mag-bg: #7a8f7c; --mag-footer-bg: #637765; --mag-color: #1e1e1c; --mag-accent: rgba(255,255,255,0.5); }
 
 /* ── Magazine Slide Layout ── */
-.mag-slide,
-.one {
-  will-change: transform;
-}
-
 .mag-slide {
   display: flex;
   flex-direction: column;
@@ -129,6 +124,13 @@ main {
   overflow: hidden;
 }
 
+/*
+  Gray picture placeholder — spans FULL WIDTH of each panel.
+  Staggered vertical positions for each slide to match reference mosaic:
+  - Slide 1 (.two / Blue): top 42%, height 33%
+  - Slide 2 (.three / Pink): top 68%, height 22%
+  - Slide 3 (.four / Green): top 82%, height 14%
+*/
 .mag-pattern-block {
   position: absolute;
   left: 0;
@@ -138,9 +140,8 @@ main {
   z-index: 1;
 }
 
-/* Contiguous staggered "staircase": each block starts exactly
-   where the previous column's block ends. Values are pixel-measured
-   from the reference design — do not round beyond 1 decimal. */
+/* Contiguous staggered "staircase" — each block starts exactly where the
+   previous column's block ends. Values pixel-measured from reference. */
 .two .mag-pattern-block {
   top: 37.6%;
   height: 26.6%; /* ends at 64.2% */
@@ -1945,4 +1946,3 @@ main {
     line-height: 1.45;
   }
 }
-
