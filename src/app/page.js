@@ -61,6 +61,7 @@ export default function Page() {
   const heroStarRef = useRef(null);
   const starStop1Ref = useRef(null);
   const starStop2Ref = useRef(null);
+  const heroBgRef = useRef(null);
 
   const handleMenuToggle = () => {
     if (!tlMenuRef.current) return;
@@ -178,22 +179,16 @@ export default function Page() {
       const paragraph = heroParagraphRef.current;
       const divider = heroDividerRef.current;
       const socials = heroSocialsRef.current.filter(Boolean);
-      const star = heroStarRef.current;
-      const stop1 = starStop1Ref.current;
-      const stop2 = starStop2Ref.current;
-
-      if (!lines.length || !star || !stop1 || !stop2) return;
+      if (!lines.length) return;
 
       /* ── Initial states ── */
       gsap.set(lines, { yPercent: 120, opacity: 0 });
       gsap.set(paragraph, { y: 30, opacity: 0 });
       gsap.set(divider, { scaleX: 0, transformOrigin: "left center" });
       gsap.set(socials, { y: 20, opacity: 0 });
-      gsap.set(star, {
-        scale: 0,
-        rotation: -180,
+      gsap.set(heroBgRef.current, {
         opacity: 0,
-        transformOrigin: "center center",
+        scale: 0.4,
       });
 
       /* ── Main intro timeline ── */
@@ -211,15 +206,14 @@ export default function Page() {
       });
 
       tl.to(
-        star,
+        heroBgRef.current,
         {
-          scale: 1,
-          rotation: 0,
           opacity: 1,
-          duration: 1,
-          ease: "elastic.out(1, 0.5)",
+          scale: 1,
+          duration: 1.4,
+          ease: "power4.out",
         },
-        "-=0.6"
+        "-=1.2"
       );
 
       tl.to(
@@ -251,51 +245,7 @@ export default function Page() {
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const allowAmbientLoops = !isReducedMotion;
 
-      let spinTween;
-      let colorTl;
-
-      if (allowAmbientLoops) {
-        /* ── Infinite star rotation from center ── */
-        spinTween = gsap.to(star, {
-          rotation: "+=360",
-          duration: 6,
-          ease: "none",
-          repeat: -1,
-          transformOrigin: "center center",
-        });
-
-        /* ── Gradient color cycle through all base colors ── */
-        colorTl = gsap.timeline({ repeat: -1 });
-
-        STAR_COLORS.forEach((_, i) => {
-          const nextStop1 = STAR_COLORS[(i + 1) % STAR_COLORS.length];
-          const nextStop2 = STAR_COLORS[(i + 2) % STAR_COLORS.length];
-
-          colorTl.to(
-            stop1,
-            {
-              attr: { "stop-color": nextStop1 },
-              duration: 1.4,
-              ease: "sine.inOut",
-            },
-            i * 1.4
-          );
-          colorTl.to(
-            stop2,
-            {
-              attr: { "stop-color": nextStop2 },
-              duration: 1.4,
-              ease: "sine.inOut",
-            },
-            i * 1.4
-          );
-        });
-      }
-
-      return () => {
-        if (spinTween) spinTween.kill();
-        if (colorTl) colorTl.kill();
-      };
+      return () => {};
     },
     { scope: containerRef }
   );
@@ -977,6 +927,7 @@ export default function Page() {
     heroParagraphRef,
     heroDividerRef,
     heroSocialsRef,
+    heroBgRef,
     projectsSectionRef,
     leftColumnRef,
     imageStackRef,

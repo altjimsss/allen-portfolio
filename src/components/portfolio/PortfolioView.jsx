@@ -1,5 +1,6 @@
-import { useState } from "react";
-import SharpStar from "./SharpStar";
+import { useEffect, useRef, useState } from "react";
+import { SVG3D } from "3dsvg";
+import RotatingText from "../ui/RotatingText";
 
 import {
   FEATURE_SECTIONS,
@@ -17,6 +18,7 @@ import {
 const NAV_BRAND = "ALLENS SPACE";
 const NAV_PILL_LINKS = ["Home", "Projects", "Expertise", "About", "Events", "Contact"];
 
+const HERO_3D_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><path d="M48,48L60,48L60,60L48,60L48,48Z M132,48L144,48L144,60L132,60L132,48Z M60,60L72,60L72,72L84,72L96,72L108,72L120,72L120,60L132,60L132,72L144,72L144,84L156,84L156,96L168,96L168,108L168,120L168,132L156,132L156,120L156,108L144,108L144,120L144,132L132,132L132,120L120,120L108,120L96,120L84,120L72,120L60,120L60,132L48,132L48,120L48,108L36,108L36,120L36,132L24,132L24,120L24,108L24,96L36,96L36,84L48,84L48,72L60,72L60,60Z M60,84L72,84L72,96L60,96L60,84Z M120,84L132,84L132,96L120,96L120,84Z M60,132L72,132L84,132L84,144L72,144L60,144L60,132Z M108,132L120,132L132,132L132,144L120,144L108,144L108,132Z" fill="black" fill-rule="evenodd"/></svg>`;
 
 
 function LivePreviewFrame({ src, title, fallbackImage }) {
@@ -133,6 +135,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
     heroParagraphRef,
     heroDividerRef,
     heroSocialsRef,
+    heroBgRef,
     projectsSectionRef,
     leftColumnRef,
     imageStackRef,
@@ -238,39 +241,57 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
       >
         <section className="one" ref={(el) => (sectionsRef.current[0] = el)}>
           <div className="container">
-            {/* ── Hero Content ── */}
+            {/* ── First two headline lines (below 3D shape) ── */}
+            <div className="one-lines-top" aria-hidden="true">
+              <span className="line-wrap">
+                <span className="line" ref={(el) => (heroLinesRef.current[0] = el)}>
+                  LET&apos;S MAKE
+                </span>
+              </span>
+              <span className="line-wrap">
+                <span className="line" ref={(el) => (heroLinesRef.current[1] = el)}>
+                  YOUR PROJECTS
+                </span>
+              </span>
+            </div>
+
+            {/* ── 3D Space Invader ── */}
+            <div ref={heroBgRef} className="hero-bg-decor" aria-hidden="true">
+              <SVG3D
+                svg={HERO_3D_SVG}
+                smoothness={0.6}
+                animate="float"
+                animateSpeed={0.15}
+                cursorOrbit
+                orbitStrength={0.6}
+                lightIntensity={2.2}
+                ambientIntensity={0.2}
+                shadow={false}
+              />
+            </div>
+
+            {/* ── Hero Content (above 3D shape) ── */}
             <div className="one-content">
               <h1>
-                <span className="line-wrap">
-                  <span className="line" ref={(el) => (heroLinesRef.current[0] = el)}>
-                    LET&apos;S MAKE
-                  </span>
+                {/* Hidden spacer lines to preserve layout spacing */}
+                <span className="line-wrap" aria-hidden="true" style={{ visibility: 'hidden' }}>
+                  <span className="line">LET&apos;S MAKE</span>
                 </span>
-                <span className="line-wrap">
-                  <span className="line" ref={(el) => (heroLinesRef.current[1] = el)}>
-                    YOUR PROJECTS
-                  </span>
+                <span className="line-wrap" aria-hidden="true" style={{ visibility: 'hidden' }}>
+                  <span className="line">YOUR PROJECTS</span>
                 </span>
                 <span className="line-wrap">
                   <span className="line script" ref={(el) => (heroLinesRef.current[2] = el)}>
-                    unforgettable—
-                    <span
-                      ref={heroStarRef}
-                      className="hero-star"
-                      style={{
-                        width: "0.55em",
-                        height: "0.55em",
-                        marginLeft: "0.12em",
-                        transformOrigin: "center center",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <SharpStar
-                        stop1Ref={starStop1Ref}
-                        stop2Ref={starStop2Ref}
-                        style={{ width: "100%", height: "100%", display: "block" }}
-                      />
-                    </span>
+                    <RotatingText
+                      texts={["unforgettable","remarkable","extraordinary","incredible","phenomenal"]}
+                      splitBy="words"
+                      rotationInterval={2200}
+                      transition={{ duration: 0.25, ease: "easeInOut" }}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      animatePresenceMode="wait"
+                    />
                   </span>
                 </span>
               </h1>
