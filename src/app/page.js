@@ -838,8 +838,9 @@ export default function Page() {
         type: "wheel,touch",
         onUp: () => navigate(-1),
         onDown: () => navigate(1),
-        tolerance: 50,
+        tolerance: 70,
         preventDefault: true,
+        wheelSpeed: -1,
       });
 
       return () => {
