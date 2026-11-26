@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import gsap from "gsap";
-import { Observer } from "gsap/all";
+import { Observer } from "gsap/Observer";
 import { useGSAP } from "@gsap/react";
 import PortfolioView from "../components/portfolio/PortfolioView";
 import {

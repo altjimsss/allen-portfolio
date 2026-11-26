@@ -8,16 +8,19 @@ export default function DecryptedText({
   duration = 1200,
   revealSpeed = 100,
 }) {
-  const [displayText, setDisplayText] = useState(text);
-  const [isDone, setIsDone] = useState(false);
+  const [displayState, setDisplayState] = useState({
+    text,
+    value: text,
+    isDone: false,
+  });
+  const displayText = displayState.text === text ? displayState.value : text;
+  const isDone = displayState.text === text && displayState.isDone;
   const hasPlayedRef = useRef(false);
   const rootRef = useRef(null);
   const rafRef = useRef(0);
 
   useEffect(() => {
     hasPlayedRef.current = false;
-    setDisplayText(text);
-    setIsDone(false);
 
     const node = rootRef.current;
     if (!node) return;
@@ -31,8 +34,6 @@ export default function DecryptedText({
       window.matchMedia("(max-width: 1024px)").matches;
 
     if (prefersReducedMotion || isCompactViewport) {
-      setDisplayText(text);
-      setIsDone(true);
       return;
     }
 
@@ -72,7 +73,7 @@ export default function DecryptedText({
               : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
           }
 
-          setDisplayText(nextChars.join(""));
+          setDisplayState({ text, value: nextChars.join(""), isDone: false });
           lastUpdateAt = now;
         }
 
@@ -81,8 +82,7 @@ export default function DecryptedText({
           return;
         }
 
-        setDisplayText(text);
-        setIsDone(true);
+        setDisplayState({ text, value: text, isDone: true });
       };
 
       rafRef.current = window.requestAnimationFrame(tick);

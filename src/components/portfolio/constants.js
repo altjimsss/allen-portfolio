@@ -95,7 +95,7 @@ export const MENU_TITLE = ["A", "L", "L", "E", "N"];
 export const FEATURE_SECTIONS = [
   {
     className: "two",
-    image: "/image-8.png",
+    image: "/image-8.webp",
     liveUrl: "https://mabini-tourism-dun.vercel.app/",
     githubUrl: "https://github.com/altjimsss/mabini-tourism",
     githubLabel: "github.com/altjimsss/mabini-tourism",
