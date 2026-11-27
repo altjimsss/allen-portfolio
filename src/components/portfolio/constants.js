@@ -18,12 +18,11 @@ export const CLIP_PATH = {
 };
 
 export const PROJECTS = [
-  { title: "Project Alpha", image: "/img 2.jpg", desc: "A creative exploration of form and function." },
-  { title: "Project Beta", image: "/img 3.png", desc: "Redefining digital experiences through design." },
-  { title: "Project Gamma", image: "/img 4.png", desc: "Where technology meets artistic vision." },
-  { title: "Project Delta", image: "/img 2.jpg", desc: "Pushing boundaries of interactive media." },
-  { title: "Project Epsilon", image: "/img 3.png", desc: "Crafting narratives through motion." },
-  { title: "Project Zeta", image: "/img 4.png", desc: "Innovation through digital craft." },
+  { title: "Municipality of Taal", slug: "taal", category: "TOURISM WEBSITE", year: "2025", image: "https://picsum.photos/seed/taal-tourism/1200/700" },
+  { title: "J'wellz Realty", slug: "jewellz-realty", category: "REAL ESTATE WEBSITE", year: "2025", image: "https://picsum.photos/seed/jewellz-realty/1200/700" },
+  { title: "Project Delta", slug: "project-delta", category: "CREATIVE DIRECTION", year: "2024", image: "https://picsum.photos/seed/project-delta/1200/700" },
+  { title: "Project Epsilon", slug: "project-epsilon", category: "MOTION DESIGN", year: "2024", image: "https://picsum.photos/seed/project-epsilon/1200/700" },
+  { title: "Project Zeta", slug: "project-zeta", category: "DIGITAL CRAFT", year: "2024", image: "https://picsum.photos/seed/project-zeta/1200/700" },
 ];
 
 export const SERVICES = [
@@ -87,7 +86,7 @@ export const TIMELINE_EVENTS = [
   },
 ];
 
-export const MENU_PAGES = ["Projects", "Expertise", "Agency", "Contact"];
+export const MENU_PAGES = ["Home", "Projects", "Expertise", "Agency", "Contact"];
 export const MENU_LOCATION = ["ALLEN", "9 quai Andre Lassagne", "69001 Lyon", "France"];
 export const MENU_SOCIALS = ["Instagram", "Linkedin", "Twitter", "Facebook"];
 export const MENU_TITLE = ["A", "L", "L", "E", "N"];
@@ -95,52 +94,69 @@ export const MENU_TITLE = ["A", "L", "L", "E", "N"];
 export const FEATURE_SECTIONS = [
   {
     className: "two",
-    image: "/image-8.webp",
-    liveUrl: "https://mabini-tourism-dun.vercel.app/",
-    githubUrl: "https://github.com/altjimsss/mabini-tourism",
-    githubLabel: "github.com/altjimsss/mabini-tourism",
+    image: "https://www.beautyofthephilippines.com/wp-content/uploads/2007/04/Taal-Basilica-Batangas-2007-04-06-2007-04-06-DSC04394-marianosayno-0-768x576.jpg",
+    liveUrl: "https://taal-pink.vercel.app/",
+    githubUrl: "https://github.com/altjimsss/taal",
+    githubLabel: "github.com/altjimsss/taal",
     year: "2025",
-    category: "SHOWCASE WEBSITE",
-    role: "DEVELOPER, DESIGNER",
+    category: "TOURISM WEBSITE / PROTOTYPE",
+    role: "FRONTEND DEVELOPER & DESIGNER",
     languageStats: [
       { name: "JavaScript", percent: 48.2, color: "#f1e05a" },
       { name: "HTML", percent: 31.8, color: "#e34c26" },
       { name: "CSS", percent: 20.0, color: "#563d7c" },
     ],
-    title: "Tourism Website",
-    description: "Developed a fully responsive tourism web experience with structured content blocks, intuitive booking paths, and clear calls-to-action designed to guide users naturally through discovery and decision-making.",
+    title: "Municipality of Taal",
+    description: "Designed a tourism website for the Municipality of Taal as a prototype design for our client at Conexus. A completely front-end showcase capturing the culture, heritage, and attractions of Taal with responsive interactive layouts.",
   },
   {
     className: "three",
-    image: "/img 3.png",
-    liveUrl: "https://online-food-ordering-system-lazy-la.vercel.app/",
-    githubUrl: "https://github.com/altjimsss/Online-Food-Ordering-System--Lazy-Latte",
-    githubLabel: "github.com/altjimsss/Online-Food-Ordering-System--Lazy-Latte",
-    year: "2024",
-    category: "SYSTEM PROJECT",
-    role: "FULL-STACK, DEVELOPER",
+    image: "https://www.mymodernhome.com/media/images/My_Modern_Home_Plan.2e16d0ba.fill-1920x1080.format-webp_Ip6STla.webp",
+    liveUrl: "https://jewellz-realty.vercel.app/",
+    githubUrl: "https://github.com/altjimsss/jewellz-realty",
+    githubLabel: "github.com/altjimsss/jewellz-realty",
+    year: "2025",
+    category: "REAL ESTATE WEBSITE / CLIENT",
+    role: "FULL-STACK DEVELOPER",
     languageStats: [
-      { name: "HTML", percent: 44.7, color: "#e34c26" },
-      { name: "JavaScript", percent: 30.3, color: "#f1e05a" },
-      { name: "CSS", percent: 25.0, color: "#563d7c" },
+      { name: "PHP", percent: 42.5, color: "#4f5d95" },
+      { name: "JavaScript", percent: 31.0, color: "#f1e05a" },
+      { name: "CSS", percent: 26.5, color: "#563d7c" },
     ],
-    title: "Ecommerce Website",
-    description: "A sleek and efficient On-Demand Food Ordering System (OFOS). This system streamlines the process of browsing menus, placing orders, and managing transactions for a seamless cafe experience.",
+    title: "J'wellz Realty",
+    description: "Built a full-stack corporate website for J'wellz Realty Marketing and Development Corporation. Features property listings, inquiry forms, and an admin dashboard — delivering a professional digital presence for a growing real estate firm.",
   },
   {
     className: "four",
-    image: "/img 4.png",
-    githubUrl: "https://github.com/altjimsss/mabini-tourism",
-    githubLabel: "github.com/altjimsss/mabini-tourism",
-    year: "2024",
-    category: "DATABASE PROJECT",
-    role: "DB ARCHITECT, ANALYST",
-    languageStats: [
-      { name: "SQL", percent: 53.4, color: "#e38c00" },
-      { name: "PLpgSQL", percent: 24.6, color: "#336790" },
-      { name: "JavaScript", percent: 22.0, color: "#f1e05a" },
+    image: "https://upload.wikimedia.org/wikipedia/commons/3/30/Municipal_Hall_of_San_Pascual%2C_Batangas.jpg",
+    githubUrl: "https://github.com/Alvin-progg/anomaly-tracker",
+    githubLabel: "github.com/Alvin-progg/anomaly-tracker",
+    year: "2025",
+    category: "SYSTEM PROJECT / CLIENT",
+    role: "PROJECT LEAD & QA ENGINEER",
+    slides: [
+      "/anomaly-tracker/11-login.jpg",
+      "/anomaly-tracker/07-dashboard.png",
+      "/anomaly-tracker/08-ai-alerts.png",
+      "/anomaly-tracker/13-budget-monitoring.png",
+      "/anomaly-tracker/12-raao-records.jpg",
+      "/anomaly-tracker/09-document-creation.png",
+      "/anomaly-tracker/04-audit-log.png",
+      "/anomaly-tracker/14-archives.jpg",
+      "/anomaly-tracker/10-report-generation.png",
+      "/anomaly-tracker/01-user-accounts.png",
+      "/anomaly-tracker/02-role-permission.png",
+      "/anomaly-tracker/03-system-config.png",
+      "/anomaly-tracker/05-security.png",
+      "/anomaly-tracker/06-backup.png",
+      "/anomaly-tracker/15-fund-monitoring.png",
     ],
-    title: "Mobile Application",
-    description: "Designed a normalized database model for attractions, categories, bookings, and report-ready records to improve data integrity across the platform.",
+    languageStats: [
+      { name: "JavaScript", percent: 48.0, color: "#f1e05a" },
+      { name: "PHP", percent: 34.0, color: "#4f5d95" },
+      { name: "CSS", percent: 18.0, color: "#563d7c" },
+    ],
+    title: "Anomaly Tracker",
+    description: "Led and QA-tested an anomaly detection system for the Budget Office of the Municipality of San Pascual, Batangas — a Conexus client project. Flags irregular budget entries and spending patterns to support audit-readiness and financial data integrity.",
   },
 ];

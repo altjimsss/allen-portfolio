@@ -1,6 +1,78 @@
-import { useEffect, useRef, useState } from "react";
-import { SVG3D } from "3dsvg";
+import { Component, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import RotatingText from "../ui/RotatingText";
+
+const SVG3D = dynamic(
+  () => import("3dsvg").then((mod) => mod.SVG3D),
+  { ssr: false }
+);
+
+class SVG3DErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback ?? null;
+    }
+    return this.props.children;
+  }
+}
+
+let cachedWebGLSupport = null;
+const subscribeNoop = () => () => {};
+const getServerWebGLSupport = () => false;
+
+function getClientWebGLSupport() {
+  if (cachedWebGLSupport !== null) return cachedWebGLSupport;
+  try {
+    const canvas = document.createElement("canvas");
+    const gl2 = canvas.getContext("webgl2");
+    if (gl2) {
+      cachedWebGLSupport = true;
+      return true;
+    }
+    const gl1 =
+      canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+    cachedWebGLSupport = Boolean(
+      gl1 && gl1.getExtension("OES_packed_depth_stencil")
+    );
+  } catch {
+    cachedWebGLSupport = false;
+  }
+  return cachedWebGLSupport;
+}
+
+function SafeSVG3D(props) {
+  const webglReady = useSyncExternalStore(
+    subscribeNoop,
+    getClientWebGLSupport,
+    getServerWebGLSupport
+  );
+
+  const fallback = (
+    <div
+      style={{ width: "100%", height: "100%", opacity: 0.14 }}
+      dangerouslySetInnerHTML={{ __html: props.svg }}
+    />
+  );
+
+  if (!webglReady) return fallback;
+
+  return (
+    <SVG3DErrorBoundary fallback={fallback}>
+      <SVG3D {...props} />
+    </SVG3DErrorBoundary>
+  );
+}
 
 import {
   FEATURE_SECTIONS,
@@ -65,6 +137,32 @@ function LivePreviewFrame({ src, title, fallbackImage }) {
   );
 }
 
+// Auto-cycling image slideshow for slides with a `slides` array (instant swap, no fade-out)
+function ImageSlideshow({ images, interval = 3000 }) {
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    if (!images?.length) return;
+    const timer = setInterval(() => {
+      setCurrent((c) => (c + 1) % images.length);
+    }, interval);
+    return () => clearInterval(timer);
+  }, [images, interval]);
+
+  if (!images?.length) return null;
+
+  return (
+    <div className="mag-slideshow">
+      <img
+        src={images[current]}
+        alt=""
+        className="mag-slideshow-img mag-slideshow-img--visible"
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
 function SocialIcon({ name }) {
   if (name === "FACEBOOK") {
     return (
@@ -109,6 +207,45 @@ function SocialIcon({ name }) {
 
 export default function PortfolioView({ refs, handleMenuToggle }) {
   const [textLoading] = useState(false);
+  const liveFrameWrapRefs = useRef([]);
+
+  // Scale each live-preview iframe so the site renders at DESIGN_WIDTH px
+  // and fills the wrapper exactly — iframe renders at desktop viewport size,
+  // scaled down proportionally to fit the gray block.
+  useEffect(() => {
+    const DESIGN_WIDTH = 1440;
+    const observers = [];
+
+    liveFrameWrapRefs.current.forEach((wrap) => {
+      if (!wrap) return;
+      const iframe = wrap.querySelector(".mag-live-frame");
+      if (!iframe) return;
+
+      const applyScale = (wrapW, wrapH) => {
+        // Scale based on width so the full desktop layout is visible
+        const scale = wrapW / DESIGN_WIDTH;
+        // Set iframe viewport to exactly fill the wrap at this scale
+        iframe.style.width = `${DESIGN_WIDTH}px`;
+        iframe.style.height = `${Math.ceil(wrapH / scale)}px`;
+        iframe.style.transform = `scale(${scale})`;
+        iframe.style.transformOrigin = "top left";
+      };
+
+      // Apply immediately on mount
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width > 0) applyScale(rect.width, rect.height);
+
+      // Re-apply on any resize (window resize, etc.)
+      const ro = new ResizeObserver(([entry]) => {
+        const { width, height } = entry.contentRect;
+        if (width > 0) applyScale(width, height);
+      });
+      ro.observe(wrap);
+      observers.push(ro);
+    });
+
+    return () => observers.forEach((ro) => ro.disconnect());
+  }, []);
 
   const {
     containerRef,
@@ -156,13 +293,25 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
         <div ref={navPillRef} className="mn-nav_pill">
           <div className="mn-nav_pill_links" ref={navPillLinksRef}>
             {NAV_PILL_LINKS.map((page, i) => (
-              <span
-                key={page}
-                ref={(el) => (navPillLinkRefs.current[i] = el)}
-                className="mn-nav_pill_link"
-              >
-                {page}
-              </span>
+              page === "Home" || page === "Projects" ? (
+                <Link
+                  key={page}
+                  href={page === "Home" ? "/" : "/projects"}
+                  ref={(el) => (navPillLinkRefs.current[i] = el)}
+                  className="mn-nav_pill_link"
+                  style={{ textDecoration: "none" }}
+                >
+                  {page}
+                </Link>
+              ) : (
+                <span
+                  key={page}
+                  ref={(el) => (navPillLinkRefs.current[i] = el)}
+                  className="mn-nav_pill_link"
+                >
+                  {page}
+                </span>
+              )
             ))}
           </div>
           <div
@@ -187,7 +336,21 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
               <div className="mn-menu_row_pages">
                 {MENU_PAGES.map((page, i) => (
                   <h2 key={page} ref={(el) => (menuPagesRef.current[i] = el)}>
-                    {page}
+                    {page === "Home" ? (
+                      <Link
+                        href="/"
+                        onClick={handleMenuToggle}
+                        style={{ color: "#fff", textDecoration: "none" }}
+                      >
+                        {page}
+                      </Link>
+                    ) : page === "Projects" ? (
+                      <Link href="/projects" style={{ color: "inherit", textDecoration: "none" }}>
+                        {page}
+                      </Link>
+                    ) : (
+                      page
+                    )}
                   </h2>
                 ))}
               </div>
@@ -257,7 +420,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
 
             {/* ── 3D Space Invader ── */}
             <div ref={heroBgRef} className="hero-bg-decor" aria-hidden="true">
-              <SVG3D
+              <SafeSVG3D
                 svg={HERO_3D_SVG}
                 smoothness={0.6}
                 animate="float"
@@ -326,67 +489,167 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
           >
             {/* ── Solid color background with accent square + index badge ── */}
             <div className="mag-slide-inner">
-              <div className="mag-pattern-block"></div>
+              <div className="mag-pattern-block">
+                {item.image && (
+                  <>
+                    <img
+                      src={item.image}
+                      alt=""
+                      className="mag-pattern-thumb mag-pattern-thumb--full"
+                      aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <img
+                      src={item.image}
+                      alt={`${item.title} thumbnail`}
+                      className="mag-pattern-thumb mag-pattern-thumb--closed"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </>
+                )}
+                {item.slides?.length > 0 && (
+                  <ImageSlideshow images={item.slides} interval={3000} />
+                )}
+              </div>
+              {item.liveUrl && (
+                <div
+                  className="mag-live-frame-wrap"
+                  ref={(el) => (liveFrameWrapRefs.current[index] = el)}
+                >
+                  <iframe
+                    className="mag-live-frame"
+                    src={item.liveUrl}
+                    title={`${item.title} Live Preview`}
+                    loading="lazy"
+                    allow="fullscreen"
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                  />
+                </div>
+              )}
               <span className="mag-index">0{index + 1}</span>
             </div>
 
             {/* ── Magazine Footer Bar ── */}
-            <div className="mag-footer">
-              <div className="mag-footer-meta">
-                <span className="mag-year-pill">{item.year || "2025"}</span>
-                <span className="mag-category">{item.category || "PORTFOLIO PROJECT"}</span>
-                <span className="mag-role">{item.role || "DEVELOPER, DESIGNER"}</span>
+            <div className={`mag-footer mag-footer-${index + 1}`}>
+              <div className="mag-footer-header">
+                <div className="mag-footer-meta">
+                  <span className="mag-year-pill">{item.year || "2025"}</span>
+                  <span className="mag-category">{item.category}</span>
+                </div>
+                <span className="mag-role">{item.role}</span>
               </div>
-              <h1 className="mag-title">{item.title}</h1>
-              <p className="mag-desc">{item.description}</p>
-              {item.languageStats?.length ? (
-                <div className="mag-languages">
-                  <div className="mag-languages-bar">
+
+              <div className="mag-footer-main-row">
+                <div className="mag-footer-title-col">
+                  <h1 className="mag-title">{item.title}</h1>
+                </div>
+
+                <div className="mag-footer-desc-col">
+                  <p className="mag-desc">{item.description}</p>
+                </div>
+              </div>
+
+              <div className="mag-footer-bottom-row">
+                {item.languageStats?.length ? (
+                  <div className="mag-footer-tags">
                     {item.languageStats.map((lang) => (
-                      <span
-                        key={`${item.className}-${lang.name}`}
-                        className="mag-lang-seg"
-                        style={{ width: `${lang.percent}%`, backgroundColor: lang.color }}
-                      ></span>
-                    ))}
-                  </div>
-                  <div className="mag-languages-list">
-                    {item.languageStats.map((lang) => (
-                      <span key={`${item.className}-legend-${lang.name}`} className="mag-lang-item">
+                      <span key={lang.name} className="mag-lang-tag">
                         <span
-                          className="mag-lang-dot"
+                          className="mag-lang-tag-dot"
                           style={{ backgroundColor: lang.color }}
                         ></span>
-                        <span className="mag-lang-name">{lang.name}</span>
-                        <span className="mag-lang-percent">{lang.percent.toFixed(1)}%</span>
+                        {lang.name} {lang.percent ? `${lang.percent.toFixed(0)}%` : ""}
                       </span>
                     ))}
                   </div>
+                ) : null}
+
+                <div className="mag-footer-actions">
+                  {item.liveUrl && (
+                    <a
+                      href={item.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mag-action-btn primary"
+                    >
+                      Live Demo ↗
+                    </a>
+                  )}
+                  {item.githubUrl && (
+                    <a
+                      href={item.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mag-action-btn secondary"
+                    >
+                      GitHub ↗
+                    </a>
+                  )}
                 </div>
-              ) : null}
+              </div>
             </div>
           </section>
         ))}
 
+        {/* Projects Section */}
         <div ref={projectsSectionRef} className="projects-section">
           <div ref={leftColumnRef} className="projects-left-column">
             <div className="image-stack-wrapper">
               <div ref={imageStackRef} className="image-stack">
-                <div ref={section6SlotRef} className="section6-slot"></div>
-                {PROJECTS.map((project, i) => (
-                  <div
-                    key={project.title}
-                    ref={(el) => (stackedImagesRef.current[i] = el)}
-                    className="stacked-image-item"
+                <div ref={section6SlotRef} className="section6-slot">
+                  <Link
+                    href="/projects/anomaly-tracker"
+                    className="proj-card"
                   >
-                    <img src={project.image} alt={project.title} loading="lazy" decoding="async" />
-                    <div className="stacked-image-overlay">
-                      <span className="stacked-image-number">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      <h3>{project.title}</h3>
+                    <img
+                      className="proj-card__img"
+                      src="https://picsum.photos/seed/anomaly-tracker/1200/700"
+                      alt="Anomaly Tracker"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="proj-card__overlay" />
+                    <div className="proj-card__meta-top">
+                      <span className="proj-card__category">SYSTEM PROJECT</span>
+                      <span className="proj-card__year">2025</span>
                     </div>
-                  </div>
+                    <h3 className="proj-card__title">Anomaly Tracker</h3>
+                    <div className="proj-card__arrow">
+                      <ArrowUpRight size={22} strokeWidth={2.1} aria-hidden="true" />
+                    </div>
+                  </Link>
+                </div>
+                {PROJECTS.map((project, i) => (
+                  <Link
+                    key={project.title}
+                    href={`/projects/${project.slug}`}
+                    ref={(el) => (stackedImagesRef.current[i] = el)}
+                    className="proj-card"
+                  >
+                    {/* Image revealed on hover */}
+                    <img
+                      className="proj-card__img"
+                      src={project.image}
+                      alt={project.title}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    {/* Dark overlay on hover */}
+                    <div className="proj-card__overlay" />
+                    {/* Top meta row: category + year */}
+                    <div className="proj-card__meta-top">
+                      <span className="proj-card__category">{project.category}</span>
+                      <span className="proj-card__year">{project.year}</span>
+                    </div>
+                    {/* Title bottom-left */}
+                    <h3 className="proj-card__title">{project.title}</h3>
+                    {/* Arrow circle bottom-right */}
+                    <div className="proj-card__arrow">
+                      <ArrowUpRight size={22} strokeWidth={2.1} aria-hidden="true" />
+                    </div>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -395,7 +658,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
           <div className="projects-right-column">
             <div className="projects-header">
               <span className="projects-label">Selected Work</span>
-              <h1>Projects</h1>
+              <h1>PROJECTS</h1>
             </div>
             <div className="services-list">
               {SERVICES.map((service) => (
