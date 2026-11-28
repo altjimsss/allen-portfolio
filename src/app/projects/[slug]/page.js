@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import {
@@ -308,12 +309,14 @@ export default function ProjectDetailPage() {
         <div className="proj-detail-ctas">
           {project.liveUrl && (
             <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="proj-detail-cta proj-detail-cta--primary">
-              View Live ↗
+              View Live
+              <ArrowUpRight size={16} strokeWidth={2.1} aria-hidden="true" />
             </a>
           )}
           {project.githubUrl && (
             <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="proj-detail-cta proj-detail-cta--secondary">
-              GitHub ↗
+              GitHub
+              <ArrowUpRight size={16} strokeWidth={2.1} aria-hidden="true" />
             </a>
           )}
         </div>

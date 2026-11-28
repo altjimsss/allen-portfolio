@@ -7,9 +7,9 @@
   --base-500: #00bcd4;
   --base-600: #c2c1c2;
   --stack-height: 240px;
-  --mn-primary: #e4e8ed;
-  --mn-secondary: #191919;
-  --mn-alternate: #d82e2e;
+  --mn-primary: #FEFFFA;
+  --mn-secondary: #092742;
+  --mn-alternate: #D2FA00;
 }
 
 ::-webkit-scrollbar {
@@ -102,7 +102,7 @@ main {
   will-change: transform;
 }
 
-.one .container { background-color: #f5f5f5; color: #1e1e1c; justify-content: flex-end; padding-bottom: 4rem; }
+.one .container { background-color: #FEFFFA; color: #092742; justify-content: flex-end; padding-bottom: 4rem; }
 .two .container { background-color: var(--base-200); color: rgb(255, 255, 255); --feature-accent: rgb(255, 255, 255); --feature-under-line: #c49f00; --feature-bottom-bg: #b28f00; }
 .three .container { background-color: var(--base-400); color: #84f7ff; --feature-accent: #84f7ff; --feature-under-line: #933638; --feature-bottom-bg: #a53b3d; }
 .four .container { background-color: var(--base-300); color: rgb(32, 233, 79); --feature-accent: rgb(32, 233, 79); --feature-under-line: #6f5fd4; --feature-bottom-bg: #7666de; }
@@ -110,9 +110,9 @@ main {
 .six .container { background-color: var(--base-600); color: rgb(233, 32, 189); --feature-accent: rgb(233, 32, 189); --feature-under-line: #9a999b; --feature-bottom-bg: #a9a8a9; }
 
 /* ── Per-slide background and footer colors ── */
-.two   { --mag-bg: #b4c5d2; --mag-footer-bg: #9bb0c0; --mag-color: #1e1e1c; --mag-accent: rgba(255,255,255,0.55); }
-.three { --mag-bg: #b08d98; --mag-footer-bg: #987580; --mag-color: #1e1e1c; --mag-accent: rgba(255,255,255,0.5); }
-.four  { --mag-bg: #7a8f7c; --mag-footer-bg: #637765; --mag-color: #1e1e1c; --mag-accent: rgba(255,255,255,0.5); }
+.two   { --mag-bg: #FEFFFA; --mag-footer-bg: #FEFFFA; --mag-color: #092742; --mag-accent: rgba(9, 39, 66, 0.14); box-shadow: -10px 0 24px -8px rgba(9, 39, 66, 0.16); }
+.three { --mag-bg: #092742; --mag-footer-bg: #092742; --mag-color: #FEFFFA; --mag-accent: rgba(210, 250, 0, 0.28); box-shadow: -10px 0 24px -8px rgba(9, 39, 66, 0.3); }
+.four  { --mag-bg: #D2FA00; --mag-footer-bg: #D2FA00; --mag-color: #092742; --mag-accent: rgba(9, 39, 66, 0.18); box-shadow: -10px 0 24px -8px rgba(9, 39, 66, 0.2); }
 
 /* ── Magazine Slide Layout ── */
 .mag-slide {
@@ -169,16 +169,11 @@ main {
 
 .mag-pattern-thumb--closed {
   opacity: 1;
-  transition: opacity 0.3s ease;
 }
 
 .two .mag-pattern-thumb--closed { width: 23vw; }
 .three .mag-pattern-thumb--closed { width: 13vw; }
 .four .mag-pattern-thumb--closed { width: 13vw; }
-
-.mag-slide.is-active .mag-pattern-thumb--closed {
-  opacity: 0;
-}
 
 /* Contiguous staggered "staircase" — each block starts exactly where the
    previous column's block ends. Values pixel-measured from reference. */
@@ -207,12 +202,10 @@ main {
   bottom: 0;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 0.35s ease 0s;
 }
 
 .mag-slide.is-active .mag-slideshow {
   opacity: 1;
-  transition-delay: 0.18s;
 }
 
 .mag-slideshow-img {
@@ -226,25 +219,23 @@ main {
 
 .mag-slideshow-img--visible { opacity: 1; }
 
-/* ── Live iframe preview (active slide only) ── */
+/* ── Live iframe preview (active slide only, clipped by the expanding pattern block) ── */
 .mag-live-frame-wrap {
   position: absolute;
   top: 0;
   left: 0;
   /* Stop at 80vw — the rightmost 20vw is covered by peeking slides 02 & 03 */
   right: 20vw;
-  bottom: 35.8%; /* 100% - 64.2% = matches gray block active height */
+  bottom: 0;
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.35s ease 0s;
   z-index: 2;
 }
 
 .mag-slide.is-active .mag-live-frame-wrap {
   opacity: 1;
   pointer-events: auto;
-  transition-delay: 0.18s;
 }
 
 /* iframe — JS ResizeObserver sets exact width/height/scale */
@@ -461,7 +452,7 @@ main {
 
 .mag-action-btn.primary {
   background: var(--mag-color, #1e1e1c);
-  color: #fff;
+  color: var(--mag-bg, #fff);
 }
 
 .mag-action-btn.primary:hover {
@@ -848,12 +839,12 @@ main {
 /* ======================== */
 
 .one {
-  background-color: #f5f5f5;
+  background-color: #FEFFFA;
 }
 
 .one .container {
-  background-color: #f5f5f5;
-  color: #1e1e1c;
+  background-color: #FEFFFA;
+  color: #092742;
   width: 57vw;
   height: 100%;
   padding: 2rem 3.2rem 2.4rem 3.2rem;
@@ -905,10 +896,10 @@ main {
 /* ── Hero decorative background 3D shape ── */
 .hero-bg-decor {
   position: absolute;
-  top: 12%;
-  right: -9rem;
-  width: clamp(300px, 50vw, 600px);
-  height: clamp(300px, 50vw, 600px);
+  top: calc(8.5rem - clamp(4rem, 11vw, 12rem));
+  right: clamp(0.5rem, 2.5vw, 4rem);
+  width: clamp(240px, 36vw, 460px);
+  height: clamp(240px, 36vw, 460px);
   z-index: 2;
   pointer-events: none;
   opacity: 1;
@@ -971,6 +962,7 @@ main {
   align-items: center;
   gap: 0.08em;
   padding-bottom: 0.18em;
+  color: #092742;
 }
 
 /* ── Paragraph ── */
@@ -978,7 +970,7 @@ main {
   font-family: var(--font-dm-sans), sans-serif;
   font-size: 0.78rem;
   line-height: 1.5;
-  color: #1e1e1c;
+  color: #092742;
   width: 100%;
   white-space: normal;
   margin: 0.9rem 0 1.2rem 0;
@@ -998,25 +990,26 @@ main {
   font-style: italic;
   font-size: 1.18em;
   font-weight: 700;
-  -webkit-text-stroke: 0.45px currentColor;
+  -webkit-text-stroke: 0.45px #D2FA00;
   line-height: inherit;
-  color: inherit;
+  color: #D2FA00;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
+  text-decoration-color: #D2FA00;
   transition: opacity 0.2s ease;
 }
 
 .hero-about-link:hover {
-  opacity: 0.65;
+  opacity: 0.75;
 }
 
 /* ── Divider ── */
 .one-divider {
   width: 100%;
   height: 1px;
-  background-color: #1e1e1c;
+  background-color: #092742;
   margin-bottom: 0.7rem;
   flex-shrink: 0;
 }
@@ -1039,7 +1032,7 @@ main {
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.05em;
-  color: #1e1e1c;
+  color: #092742;
   text-decoration: none;
   white-space: nowrap;
   position: relative;
@@ -1565,8 +1558,8 @@ main {
 }
 
 .mn-nav_menu_button {
-  background-color: #000;
-  color: var(--mn-primary);
+  background-color: #092742;
+  color: #FEFFFA;
   padding: 0.7rem 1.6rem;
   display: flex;
   align-items: center;
@@ -1598,7 +1591,7 @@ main {
 .mn-nav_pill {
   display: flex;
   align-items: center;
-  background-color: #000;
+  background-color: #092742;
   border-radius: 999px;
   padding: 0.5rem 2.8rem;
   overflow: hidden;
@@ -1622,7 +1615,7 @@ a.mn-nav_pill_link {
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(254, 255, 250, 0.85);
   cursor: pointer;
   transition: color 0.2s ease;
   user-select: none;
@@ -1631,7 +1624,7 @@ a.mn-nav_pill_link {
 
 .mn-nav_pill_link:hover,
 a.mn-nav_pill_link:hover {
-  color: #fff;
+  color: #D2FA00;
 }
 
 /* ── Menu button inside the nav pill (right end) ── */
