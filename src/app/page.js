@@ -53,6 +53,8 @@ export default function Page() {
   const phase = useRef("horizontal");
   const scrollProgress = useRef(0);
   const aboutScrollProgress = useRef(0);
+  const aboutReturnPhase = useRef("scrolling");
+  const openAboutRef = useRef(() => {});
 
 
   /* ── Hero animation refs ── */
@@ -798,9 +800,10 @@ export default function Page() {
         }
       }
 
-      function enterAbout() {
+      function enterAbout(returnPhase = "scrolling") {
         if (animating.current) return;
         animating.current = true;
+        aboutReturnPhase.current = returnPhase;
         aboutScrollProgress.current = 0;
         gsap.set(aboutScroll, { scrollTop: 0 });
 
@@ -827,7 +830,7 @@ export default function Page() {
             gsap.set(aboutSection, { visibility: "hidden" });
             aboutScrollProgress.current = 0;
             gsap.set(aboutScroll, { scrollTop: 0 });
-            phase.current = "scrolling";
+            phase.current = aboutReturnPhase.current;
             animating.current = false;
           },
         });
@@ -1181,6 +1184,8 @@ export default function Page() {
         },
       });
 
+      openAboutRef.current = () => enterAbout(phase.current === "scrolling" ? "scrolling" : "horizontal");
+
       return () => {
         gsap.ticker.remove(updateStackScroll);
         if (lastSection.parentNode === section6Slot) {
@@ -1231,5 +1236,11 @@ export default function Page() {
     footerRef,
   };
 
-  return <PortfolioView refs={refs} handleMenuToggle={handleMenuToggle} />;
+  return (
+    <PortfolioView
+      refs={refs}
+      handleMenuToggle={handleMenuToggle}
+      onOpenAbout={() => openAboutRef.current()}
+    />
+  );
 }

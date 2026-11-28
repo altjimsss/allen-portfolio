@@ -205,7 +205,7 @@ function SocialIcon({ name }) {
   );
 }
 
-export default function PortfolioView({ refs, handleMenuToggle }) {
+export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
   const [textLoading] = useState(false);
   const liveFrameWrapRefs = useRef([]);
 
@@ -460,7 +460,15 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
               </h1>
 
               <p ref={heroParagraphRef}>
-                From concept to creation, every project here is crafted to be distinctive, functional, and built to leave a lasting impression. Each piece is thoughtfully designed with meticulous attention to detail, blending creative vision with technical precision to deliver experiences that resonate deeply and stand the test of time.
+                Hi, I&apos;m{" "}
+                <button
+                  type="button"
+                  onClick={onOpenAbout}
+                  className="hero-about-link"
+                >
+                  <em>Allen</em>
+                </button>
+                . From concept to creation, every project here is crafted to be distinctive, functional, and built to leave a lasting impression. Each piece is thoughtfully designed with meticulous attention to detail, blending creative vision with technical precision to deliver experiences that resonate deeply and stand the test of time.
               </p>
               <div className="one-divider" ref={heroDividerRef}></div>
               <div className="one-socials">
