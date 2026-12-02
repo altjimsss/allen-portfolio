@@ -96,6 +96,8 @@ export const FEATURE_SECTIONS = [
     className: "two",
     image: "https://www.beautyofthephilippines.com/wp-content/uploads/2007/04/Taal-Basilica-Batangas-2007-04-06-2007-04-06-DSC04394-marianosayno-0-768x576.jpg",
     liveUrl: "https://taal-pink.vercel.app/",
+    // Add screenshot paths here to replace the placeholder:
+    // slides: ["/taal/01-home.png", "/taal/02-attractions.png"],
     githubUrl: "https://github.com/altjimsss/taal",
     githubLabel: "github.com/altjimsss/taal",
     year: "2025",
@@ -113,6 +115,8 @@ export const FEATURE_SECTIONS = [
     className: "three",
     image: "https://www.mymodernhome.com/media/images/My_Modern_Home_Plan.2e16d0ba.fill-1920x1080.format-webp_Ip6STla.webp",
     liveUrl: "https://jewellz-realty.vercel.app/",
+    // Add screenshot paths here to replace the placeholder:
+    // slides: ["/jewellz-realty/01-home.png", "/jewellz-realty/02-listings.png"],
     githubUrl: "https://github.com/altjimsss/jewellz-realty",
     githubLabel: "github.com/altjimsss/jewellz-realty",
     year: "2025",

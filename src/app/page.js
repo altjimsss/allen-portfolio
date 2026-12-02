@@ -65,7 +65,6 @@ export default function Page() {
   const heroStarRef = useRef(null);
   const starStop1Ref = useRef(null);
   const starStop2Ref = useRef(null);
-  const heroBgRef = useRef(null);
 
   useEffect(() => {
     const handleRejection = (event) => {
@@ -193,6 +192,13 @@ export default function Page() {
       const paragraph = heroParagraphRef.current;
       const divider = heroDividerRef.current;
       const socials = heroSocialsRef.current.filter(Boolean);
+      const startSlide = Number.parseInt(
+        new URLSearchParams(window.location.search).get("slide") || "0",
+        10
+      );
+      if (Number.isFinite(startSlide) && startSlide > 0) {
+        return;
+      }
       if (!lines.length) return;
 
       /* ── Initial states ── */
@@ -200,10 +206,6 @@ export default function Page() {
       gsap.set(paragraph, { y: 30, opacity: 0 });
       gsap.set(divider, { scaleX: 0, transformOrigin: "left center" });
       gsap.set(socials, { y: 20, opacity: 0 });
-      gsap.set(heroBgRef.current, {
-        opacity: 0,
-        scale: 0.4,
-      });
 
       /* ── Main intro timeline ── */
       const tl = gsap.timeline({
@@ -220,20 +222,9 @@ export default function Page() {
       });
 
       tl.to(
-        heroBgRef.current,
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 1.4,
-          ease: "power4.out",
-        },
-        "-=1.2"
-      );
-
-      tl.to(
         paragraph,
         { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" },
-        "-=0.5"
+        "-=0.3"
       );
 
       tl.to(
@@ -1225,7 +1216,6 @@ export default function Page() {
     heroParagraphRef,
     heroDividerRef,
     heroSocialsRef,
-    heroBgRef,
     projectsSectionRef,
     leftColumnRef,
     imageStackRef,

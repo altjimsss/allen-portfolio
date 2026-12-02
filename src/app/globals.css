@@ -219,6 +219,68 @@ main {
 
 .mag-slideshow-img--visible { opacity: 1; }
 
+/* ── Screenshot placeholder inside pattern block (active slide when no slides array is set) ── */
+.mag-screenshot-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* Match slideshow visible area — rightmost 20vw is covered by peeking slides */
+  right: 20vw;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mag-bg);
+  background-image:
+    linear-gradient(var(--mag-accent) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mag-accent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: 0;
+  z-index: 1;
+}
+
+.mag-slide.is-active .mag-screenshot-placeholder {
+  opacity: 1;
+}
+
+.mag-screenshot-placeholder-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2rem 2.5rem;
+  border: 1px dashed var(--mag-color);
+  background: var(--mag-bg);
+  color: var(--mag-color);
+  text-align: center;
+  opacity: 0.9;
+}
+
+.mag-screenshot-placeholder-badge {
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+.mag-screenshot-placeholder-title {
+  font-family: var(--font-cormorant), serif;
+  font-style: italic;
+  font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+  font-weight: 600;
+  margin: 0;
+}
+
+.mag-screenshot-placeholder-hint {
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+
 /* ── Live iframe preview (active slide only, clipped by the expanding pattern block) ── */
 .mag-live-frame-wrap {
   position: absolute;
@@ -893,19 +955,6 @@ main {
   display: block;
 }
 
-/* ── Hero decorative background 3D shape ── */
-.hero-bg-decor {
-  position: absolute;
-  top: calc(8.5rem - clamp(4rem, 11vw, 12rem));
-  right: clamp(0.5rem, 2.5vw, 4rem);
-  width: clamp(240px, 36vw, 460px);
-  height: clamp(240px, 36vw, 460px);
-  z-index: 2;
-  pointer-events: none;
-  opacity: 1;
-  will-change: transform;
-}
-
 /* ── Hero headline ── */
 .one-content h1 {
   font-family: "newsflash bb", sans-serif;
@@ -1517,7 +1566,7 @@ main {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  z-index: 999;
+  z-index: 10000;
   pointer-events: none;
 }
 

@@ -1,80 +1,8 @@
-import { Component, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import RotatingText from "../ui/RotatingText";
 import ShapeGrid from "../ui/ShapeGrid";
-import PixelTransition from "../ui/PixelTransition";
-
-const SVG3D = dynamic(
-  () => import("3dsvg").then((mod) => mod.SVG3D),
-  { ssr: false }
-);
-
-class SVG3DErrorBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return this.props.fallback ?? null;
-    }
-    return this.props.children;
-  }
-}
-
-let cachedWebGLSupport = null;
-const subscribeNoop = () => () => {};
-const getServerWebGLSupport = () => false;
-
-function getClientWebGLSupport() {
-  if (cachedWebGLSupport !== null) return cachedWebGLSupport;
-  try {
-    const canvas = document.createElement("canvas");
-    const gl2 = canvas.getContext("webgl2");
-    if (gl2) {
-      cachedWebGLSupport = true;
-      return true;
-    }
-    const gl1 =
-      canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-    cachedWebGLSupport = Boolean(
-      gl1 && gl1.getExtension("OES_packed_depth_stencil")
-    );
-  } catch {
-    cachedWebGLSupport = false;
-  }
-  return cachedWebGLSupport;
-}
-
-function SafeSVG3D(props) {
-  const webglReady = useSyncExternalStore(
-    subscribeNoop,
-    getClientWebGLSupport,
-    getServerWebGLSupport
-  );
-
-  const fallback = (
-    <div
-      style={{ width: "100%", height: "100%", opacity: 0.14 }}
-      dangerouslySetInnerHTML={{ __html: props.svg }}
-    />
-  );
-
-  if (!webglReady) return fallback;
-
-  return (
-    <SVG3DErrorBoundary fallback={fallback}>
-      <SVG3D {...props} />
-    </SVG3DErrorBoundary>
-  );
-}
 
 import {
   FEATURE_SECTIONS,
@@ -91,8 +19,6 @@ import {
 
 const NAV_BRAND = "ALLENS SPACE";
 const NAV_PILL_LINKS = ["Home", "Projects", "Expertise", "About", "Events", "Contact"];
-
-const HERO_3D_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><path d="M48,48L60,48L60,60L48,60L48,48Z M132,48L144,48L144,60L132,60L132,48Z M60,60L72,60L72,72L84,72L96,72L108,72L120,72L120,60L132,60L132,72L144,72L144,84L156,84L156,96L168,96L168,108L168,120L168,132L156,132L156,120L156,108L144,108L144,120L144,132L132,132L132,120L120,120L108,120L96,120L84,120L72,120L60,120L60,132L48,132L48,120L48,108L36,108L36,120L36,132L24,132L24,120L24,108L24,96L36,96L36,84L48,84L48,72L60,72L60,60Z M60,84L72,84L72,96L60,96L60,84Z M120,84L132,84L132,96L120,96L120,84Z M60,132L72,132L84,132L84,144L72,144L60,144L60,132Z M108,132L120,132L132,132L132,144L120,144L108,144L108,132Z" fill="#D2FA00" fill-rule="evenodd"/></svg>`;
 
 
 function LivePreviewFrame({ src, title, fallbackImage }) {
@@ -165,67 +91,6 @@ function ImageSlideshow({ images, interval = 3000 }) {
   );
 }
 
-// Full-block pixel layer that dissolves to reveal the live site when its slide opens
-function MagPixelThumb({ image, title }) {
-  const hostRef = useRef(null);
-  const [isActive, setIsActive] = useState(false);
-
-  useEffect(() => {
-    const slide = hostRef.current?.closest(".mag-slide");
-    if (!slide) return undefined;
-
-    const sync = () => setIsActive(slide.classList.contains("is-active"));
-    sync();
-
-    const observer = new MutationObserver(sync);
-    observer.observe(slide, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={hostRef}
-      className="mag-pixel-thumb-wrap"
-      aria-hidden="true"
-      inert
-    >
-      <PixelTransition
-        className="mag-pixel-thumb"
-        firstContent={
-          <>
-            <img
-              src={image}
-              alt=""
-              className="mag-pattern-thumb mag-pattern-thumb--full"
-              aria-hidden="true"
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              src={image}
-              alt={`${title} thumbnail`}
-              className="mag-pattern-thumb mag-pattern-thumb--closed"
-              loading="lazy"
-              decoding="async"
-            />
-          </>
-        }
-        secondContent={<div style={{ width: "100%", height: "100%", background: "transparent" }} />}
-        pixelColor="var(--mag-bg)"
-        gridSize={32}
-        pattern="random"
-        pixelAnimation="pop"
-        animationStepDuration={0.35}
-        randomness={0.4}
-        trigger="hover"
-        active={isActive}
-        once={false}
-        aspectRatio="100%"
-      />
-    </div>
-  );
-}
-
 function SocialIcon({ name }) {
   if (name === "FACEBOOK") {
     return (
@@ -270,45 +135,6 @@ function SocialIcon({ name }) {
 
 export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
   const [textLoading] = useState(false);
-  const liveFrameWrapRefs = useRef([]);
-
-  // Scale each live-preview iframe so the site renders at DESIGN_WIDTH px
-  // and fills the wrapper exactly — iframe renders at desktop viewport size,
-  // scaled down proportionally to fit the gray block.
-  useEffect(() => {
-    const DESIGN_WIDTH = 1440;
-    const observers = [];
-
-    liveFrameWrapRefs.current.forEach((wrap) => {
-      if (!wrap) return;
-      const iframe = wrap.querySelector(".mag-live-frame");
-      if (!iframe) return;
-
-      const applyScale = (wrapW, wrapH) => {
-        // Scale based on width so the full desktop layout is visible
-        const scale = wrapW / DESIGN_WIDTH;
-        // Set iframe viewport to exactly fill the wrap at this scale
-        iframe.style.width = `${DESIGN_WIDTH}px`;
-        iframe.style.height = `${Math.ceil(wrapH / scale)}px`;
-        iframe.style.transform = `scale(${scale})`;
-        iframe.style.transformOrigin = "top left";
-      };
-
-      // Apply immediately on mount
-      const rect = wrap.getBoundingClientRect();
-      if (rect.width > 0) applyScale(rect.width, rect.height);
-
-      // Re-apply on any resize (window resize, etc.)
-      const ro = new ResizeObserver(([entry]) => {
-        const { width, height } = entry.contentRect;
-        if (width > 0) applyScale(width, height);
-      });
-      ro.observe(wrap);
-      observers.push(ro);
-    });
-
-    return () => observers.forEach((ro) => ro.disconnect());
-  }, []);
 
   const {
     containerRef,
@@ -335,7 +161,6 @@ export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
     heroParagraphRef,
     heroDividerRef,
     heroSocialsRef,
-    heroBgRef,
     projectsSectionRef,
     leftColumnRef,
     imageStackRef,
@@ -504,22 +329,7 @@ export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
               </span>
             </div>
 
-            {/* ── 3D Space Invader ── */}
-            <div ref={heroBgRef} className="hero-bg-decor" aria-hidden="true">
-              <SafeSVG3D
-                svg={HERO_3D_SVG}
-                smoothness={0.6}
-                animate="float"
-                animateSpeed={0.15}
-                cursorOrbit
-                orbitStrength={0.6}
-                lightIntensity={2.2}
-                ambientIntensity={0.2}
-                shadow={false}
-              />
-            </div>
-
-            {/* ── Hero Content (above 3D shape) ── */}
+            {/* ── Hero Content ── */}
             <div className="one-content">
               <h1>
                 {/* Hidden spacer lines to preserve layout spacing */}
@@ -586,7 +396,6 @@ export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
               <div className="mag-pattern-block">
                 {item.image && (
                   <>
-                    {/* Full-bleed background image — unchanged */}
                     <img
                       src={item.image}
                       alt=""
@@ -595,27 +404,26 @@ export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
                       loading="lazy"
                       decoding="async"
                     />
-
-                    {/* Full-block pixel layer — dissolves to reveal the live site when the slide opens */}
-                    <MagPixelThumb image={item.image} title={item.title} />
+                    <img
+                      src={item.image}
+                      alt={`${item.title} thumbnail`}
+                      className="mag-pattern-thumb mag-pattern-thumb--closed"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </>
                 )}
-                {item.slides?.length > 0 && (
+                {item.slides?.length > 0 ? (
                   <ImageSlideshow images={item.slides} interval={3000} />
-                )}
-                {item.liveUrl && (
-                  <div
-                    className="mag-live-frame-wrap"
-                    ref={(el) => (liveFrameWrapRefs.current[index] = el)}
-                  >
-                    <iframe
-                      className="mag-live-frame"
-                      src={item.liveUrl}
-                      title={`${item.title} Live Preview`}
-                      loading="lazy"
-                      allow="fullscreen"
-                      sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-                    />
+                ) : (
+                  <div className="mag-screenshot-placeholder">
+                    <div className="mag-screenshot-placeholder-inner">
+                      <span className="mag-screenshot-placeholder-badge">SCREENSHOT PLACEHOLDER</span>
+                      <p className="mag-screenshot-placeholder-title">{item.title}</p>
+                      <span className="mag-screenshot-placeholder-hint">
+                        Add screenshots via <code>slides</code> in constants.js
+                      </span>
+                    </div>
                   </div>
                 )}
               </div>
