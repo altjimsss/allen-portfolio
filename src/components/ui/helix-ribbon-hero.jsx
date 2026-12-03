@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
 /**
  * HelixRibbonHero — a portfolio hero on a flat colour field. The name lands
@@ -57,8 +58,8 @@ export const PHASE = {
   split: [0.08, 0.36],
   helix: [0.02, 0.62],
   grid: [0.53, 0.63],
-  gridStagger: 0.026,
-  gridScroll: [0.8, 1],
+  gridStagger: 0.018,
+  gridScroll: [0.76, 1],
   /** reduced motion: fades in place instead */
   calmOut: [0.04, 0.2],
   calmIn: [0.42, 0.58],
@@ -136,8 +137,18 @@ const CSS = [
   ".hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}",
   ".hrh-card{position:absolute;left:0;top:0;opacity:0;color:inherit;text-decoration:none;display:block}",
   ".hrh-card-img{position:relative;overflow:hidden;background:#1c1c1c}",
-  ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}",
-  ".hrh-cap{display:flex;justify-content:space-between;padding-top:10px;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1}",
+  ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transition:transform .55s cubic-bezier(.16,1,.3,1)}",
+  ".hrh-card-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,39,66,.22) 0%,rgba(9,39,66,.78) 100%);opacity:0;transition:opacity .35s cubic-bezier(.16,1,.3,1);pointer-events:none;z-index:1}",
+  ".hrh-card-info{position:absolute;left:16px;right:68px;bottom:16px;z-index:2;color:#FEFFFA;opacity:0;transform:translate3d(0,10px,0);transition:opacity .32s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.16,1,.3,1);pointer-events:none}",
+  ".hrh-card-meta{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#D2FA00;margin-bottom:4px}",
+  ".hrh-card-title{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-size:clamp(18px,1.5vw,24px);font-weight:400;line-height:1.05;letter-spacing:.01em;text-transform:uppercase;margin:0;color:#FEFFFA}",
+  ".hrh-card-arrow{position:absolute;right:14px;bottom:14px;width:42px;height:42px;border-radius:999px;background:#D2FA00;color:#092742;display:flex;align-items:center;justify-content:center;opacity:0;transform:translate3d(-6px,6px,0) scale(.78);transition:opacity .3s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.16,1,.3,1);pointer-events:none;z-index:2;box-shadow:0 6px 18px rgba(9,39,66,.28)}",
+  ".hrh-card-arrow svg{transition:transform .3s cubic-bezier(.16,1,.3,1)}",
+  ".hrh-card:hover .hrh-card-img img,.hrh-card:focus-visible .hrh-card-img img{transform:scale(1.06)}",
+  ".hrh-card:hover .hrh-card-overlay,.hrh-card:focus-visible .hrh-card-overlay{opacity:1}",
+  ".hrh-card:hover .hrh-card-info,.hrh-card:focus-visible .hrh-card-info{opacity:1;transform:translate3d(0,0,0)}",
+  ".hrh-card:hover .hrh-card-arrow,.hrh-card:focus-visible .hrh-card-arrow{opacity:1;transform:translate3d(0,0,0) scale(1)}",
+  ".hrh-card:hover .hrh-card-arrow svg,.hrh-card:focus-visible .hrh-card-arrow svg{transform:translate3d(1px,-1px,0)}",
   "@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}",
   "@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}",
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
@@ -192,7 +203,7 @@ export default function HelixRibbonHero({
   // The ribbon's lower end leaves the screen last, while the grid lands, so
   // the grid's six sit at its upper end and are gone before their tiles arrive.
   const ribbon = projects.slice(0, 12).reverse();
-  const tiles = projects.slice(0, 6);
+  const tiles = projects.slice(0, 12);
   const [ready, setReady] = React.useState(false);
   const [reduced, setReduced] = React.useState(false);
 
@@ -365,14 +376,12 @@ export default function HelixRibbonHero({
         }
         el.style.pointerEvents = t > 0.5 ? "auto" : "none";
         const img = el.firstElementChild;
-        const cap = el.lastElementChild;
         if (calm) {
           el.style.opacity = String(t);
           el.style.transform =
             "translate(" + px(slot.x) + "," + px(baseY + slot.y) + ")";
           img.style.width = px(L.tw);
           img.style.height = px(L.th);
-          cap.style.opacity = "1";
           continue;
         }
         const k = 1 - t;
@@ -406,7 +415,6 @@ export default function HelixRibbonHero({
           ") rotateX(" +
           (k * 16).toFixed(2) +
           "deg)";
-        cap.style.opacity = String(seg(t, 0.8, 1));
       }
     };
 
@@ -518,7 +526,7 @@ export default function HelixRibbonHero({
       L.cols = cols;
       L.tw = (W - 2 * g - (cols - 1) * gx) / cols;
       L.th = L.tw / 1.5;
-      const capRow = 22;
+      const capRow = 0;
       const rows = Math.ceil(tiles.length / cols);
       L.gridH = rows * (L.th + capRow) + (rows - 1) * gy;
       L.top = navH + (mobile ? 12 : g * 0.6);
@@ -722,12 +730,20 @@ export default function HelixRibbonHero({
                     loading="lazy"
                     draggable={false}
                   />
-                </div>
-                <div className="hrh-cap" style={{ opacity: 0 }}>
-                  <span>{pr.title}</span>
-                  <span>
-                    {i + 1}/{tiles.length}
-                  </span>
+                  <div className="hrh-card-overlay" aria-hidden="true" />
+                  <div className="hrh-card-info" aria-hidden="true">
+                    {(pr.category || pr.year) && (
+                      <div className="hrh-card-meta">
+                        {pr.category && <span>{pr.category}</span>}
+                        {pr.category && pr.year && <span>•</span>}
+                        {pr.year && <span>{pr.year}</span>}
+                      </div>
+                    )}
+                    <p className="hrh-card-title">{pr.title}</p>
+                  </div>
+                  <div className="hrh-card-arrow" aria-hidden="true">
+                    <ArrowUpRight size={20} strokeWidth={2.2} />
+                  </div>
                 </div>
               </>
             );

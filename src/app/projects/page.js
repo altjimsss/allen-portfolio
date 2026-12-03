@@ -11,6 +11,8 @@ export const metadata = {
 const PROJECTS = ALL_PROJECTS.map((project) => ({
   src: project.image,
   title: project.title,
+  category: project.category,
+  year: project.year,
   href: `/projects/${project.slug}`,
 }));
 
