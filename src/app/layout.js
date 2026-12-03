@@ -30,9 +30,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <link rel="preconnect" href="https://fonts.cdnfonts.com" crossOrigin="" />
-        <link rel="dns-prefetch" href="https://fonts.cdnfonts.com" />
-        <link rel="dns-prefetch" href="https://media1.giphy.com" />
+        <link
+          rel="preload"
+          href="/fonts/NewsflashBB.woff"
+          as="font"
+          type="font/woff"
+          crossOrigin="anonymous"
+        />
       </head>
       <body className={`${dmSans.variable} ${cormorantGaramond.variable} antialiased`}>
         {children}

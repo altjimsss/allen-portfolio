@@ -1,16 +1,38 @@
-"use client";
+import { ALL_PROJECTS } from "../../components/portfolio/constants";
+import SubpageNav from "../../components/portfolio/SubpageNav";
+import ScrollBackHome from "../../components/portfolio/ScrollBackHome";
+import HelixRibbonHero from "../../components/ui/helix-ribbon-hero";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+export const metadata = {
+  title: "Projects - ALLENS SPACE",
+  description: "The full archive of selected work and projects by Allen.",
+};
+
+const PROJECTS = ALL_PROJECTS.map((project) => ({
+  src: project.image,
+  title: project.title,
+  href: `/projects/${project.slug}`,
+}));
 
 export default function ProjectsPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace("/?view=projects");
-  }, [router]);
-
   return (
-    <div style={{ background: "#0c0c0c", width: "100vw", height: "100vh" }} />
+    <main className="all-projects-page">
+      <SubpageNav />
+      <ScrollBackHome />
+      <HelixRibbonHero
+        greeting="From Vision"
+        name="to Reality"
+        portrait="/profile-placeholder.svg"
+        portraitAlt="Profile photo placeholder"
+        projects={PROJECTS}
+        count={`( ${PROJECTS.length} projects )`}
+        bio="A complete archive of digital experiences, products, systems and experiments - from tourism platforms and real estate sites to full-scale management systems."
+        scrollHint="Scroll to explore"
+        background="#FEFFFA"
+        foreground="#092742"
+        showNav={false}
+        className="hrh-title-case"
+      />
+    </main>
   );
 }

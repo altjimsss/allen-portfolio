@@ -3,89 +3,95 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import RotatingText from "../ui/RotatingText";
 import ShapeGrid from "../ui/ShapeGrid";
+import HelixRibbonHero from "../ui/helix-ribbon-hero";
+import {
+  AboutContent,
+  ContactContent,
+  EventsContent,
+  ExpertiseContent,
+} from "./PageContent";
+import LanyardBadge from "../ui/lanyard-badge";
 
 import {
+  ALL_PROJECTS,
   FEATURE_SECTIONS,
   MENU_LOCATION,
   MENU_PAGES,
   MENU_SOCIALS,
   MENU_TITLE,
-  PROJECTS,
-  SERVICES,
-  SKILLS,
-  STATS,
-  TIMELINE_EVENTS,
 } from "./constants";
+
+const HELIX_PROJECTS = ALL_PROJECTS.map((project) => ({
+  src: project.image,
+  title: project.title,
+  href: `/projects/${project.slug}`,
+}));
 
 const NAV_BRAND = "ALLENS SPACE";
 const NAV_PILL_LINKS = ["Home", "Projects", "Expertise", "About", "Events", "Contact"];
+const NAV_LINKS = {
+  Home: "/",
+  Projects: "/projects",
+  Expertise: "/expertise",
+  About: "/about",
+  Events: "/events",
+  Contact: "/contact",
+};
+const MENU_LINKS = {
+  Home: "/",
+  Projects: "/projects",
+  Expertise: "/expertise",
+  About: "/about",
+  Events: "/events",
+  Contact: "/contact",
+};
 
-
-function LivePreviewFrame({ src, title, fallbackImage }) {
-  const hostRef = useRef(null);
-  const [shouldMountFrame, setShouldMountFrame] = useState(false);
-  const [hasRequestedFrame, setHasRequestedFrame] = useState(false);
-  const [frameError, setFrameError] = useState(false);
-
-  useEffect(() => {
-    if (!hasRequestedFrame || shouldMountFrame) {
-      return;
-    }
-
-    const scheduleMount = () => setShouldMountFrame(true);
-    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(scheduleMount, { timeout: 1200 });
-      return () => window.cancelIdleCallback(id);
-    }
-
-    const timeoutId = window.setTimeout(scheduleMount, 220);
-    return () => window.clearTimeout(timeoutId);
-  }, [hasRequestedFrame, shouldMountFrame]);
-
-  return (
-    <div
-      ref={hostRef}
-      className="website-shot-frame-wrap"
-      onPointerEnter={() => setHasRequestedFrame(true)}
-      onTouchStart={() => setHasRequestedFrame(true)}
-      onFocus={() => setHasRequestedFrame(true)}
-    >
-      {shouldMountFrame && !frameError ? (
-        <iframe
-          className="website-shot-frame"
-          src={src}
-          title={`${title} live preview`}
-          loading="lazy"
-          onError={() => setFrameError(true)}
-        />
-      ) : (
-        <img src={fallbackImage} alt={title} loading="lazy" decoding="async" />
-      )}
-    </div>
-  );
-}
-
-// Auto-cycling image slideshow for slides with a `slides` array (instant swap, no fade-out)
+// Auto-cycling image slideshow for slides with a `slides` array (only runs when parent slide is active)
 function ImageSlideshow({ images, interval = 3000 }) {
+  const hostRef = useRef(null);
   const [current, setCurrent] = useState(0);
+  const [isActive, setIsActive] = useState(false);
 
   useEffect(() => {
-    if (!images?.length) return;
+    const slide = hostRef.current?.closest(".mag-slide");
+    if (!slide) return undefined;
+    const sync = () => setIsActive(slide.classList.contains("is-active"));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(slide, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!images?.length || !isActive) return undefined;
     const timer = setInterval(() => {
-      setCurrent((c) => (c + 1) % images.length);
+      if (!document.hidden) {
+        setCurrent((c) => (c + 1) % images.length);
+      }
     }, interval);
     return () => clearInterval(timer);
-  }, [images, interval]);
+  }, [images, interval, isActive]);
+
+  useEffect(() => {
+    if (!images?.length || !isActive) return;
+    const nextSrc = images[(current + 1) % images.length];
+    if (nextSrc) {
+      const img = new window.Image();
+      img.src = nextSrc;
+    }
+  }, [images, current, isActive]);
 
   if (!images?.length) return null;
 
   return (
-    <div className="mag-slideshow">
+    <div ref={hostRef} className="mag-slideshow">
       <img
         src={images[current]}
         alt=""
         className="mag-slideshow-img mag-slideshow-img--visible"
         aria-hidden="true"
+        loading="lazy"
+        decoding="async"
       />
     </div>
   );
@@ -133,8 +139,9 @@ function SocialIcon({ name }) {
   );
 }
 
-export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
+export default function PortfolioView({ refs, handleMenuToggle }) {
   const [textLoading] = useState(false);
+  const [projectsActive, setProjectsActive] = useState(false);
 
   const {
     containerRef,
@@ -155,21 +162,24 @@ export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
     wrapperRef,
     sectionsRef,
     heroLinesRef,
-    heroStarRef,
-    starStop1Ref,
-    starStop2Ref,
     heroParagraphRef,
     heroDividerRef,
     heroSocialsRef,
     projectsSectionRef,
-    leftColumnRef,
-    imageStackRef,
-    section6SlotRef,
-    stackedImagesRef,
-    aboutSectionRef,
-    aboutScrollRef,
-    footerRef,
+    helixScrollRef,
+    pagesDeckRef,
+    pagesScrollRef,
   } = refs;
+
+  useEffect(() => {
+    const el = projectsSectionRef?.current;
+    if (!el) return undefined;
+    const sync = () => setProjectsActive(el.classList.contains("is-projects-active"));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(el, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, [projectsSectionRef]);
 
   return (
     <main ref={containerRef}>
@@ -181,10 +191,10 @@ export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
         <div ref={navPillRef} className="mn-nav_pill">
           <div className="mn-nav_pill_links" ref={navPillLinksRef}>
             {NAV_PILL_LINKS.map((page, i) => (
-              page === "Home" || page === "Projects" ? (
+              NAV_LINKS[page] ? (
                 <Link
                   key={page}
-                  href={page === "Home" ? "/" : "/projects"}
+                  href={NAV_LINKS[page]}
                   ref={(el) => (navPillLinkRefs.current[i] = el)}
                   className="mn-nav_pill_link"
                   style={{ textDecoration: "none" }}
@@ -224,16 +234,12 @@ export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
               <div className="mn-menu_row_pages">
                 {MENU_PAGES.map((page, i) => (
                   <h2 key={page} ref={(el) => (menuPagesRef.current[i] = el)}>
-                    {page === "Home" ? (
+                    {MENU_LINKS[page] ? (
                       <Link
-                        href="/"
+                        href={MENU_LINKS[page]}
                         onClick={handleMenuToggle}
-                        style={{ color: "#fff", textDecoration: "none" }}
+                        style={{ color: "inherit", textDecoration: "none" }}
                       >
-                        {page}
-                      </Link>
-                    ) : page === "Projects" ? (
-                      <Link href="/projects" style={{ color: "inherit", textDecoration: "none" }}>
                         {page}
                       </Link>
                     ) : (
@@ -315,6 +321,21 @@ export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
                 rainbow={false}
               />
             </div>
+
+            <div className="hero-lanyard">
+              <LanyardBadge
+                cardWidth={160}
+                height="100%"
+                flipButton={false}
+                title="ALLENS SPACE"
+                subtitle="Portfolio · 2026"
+                name="Allen"
+                role="Designer & Developer"
+                strapText="allens space"
+                strapLabel="PORTFOLIO 2026"
+              />
+            </div>
+
             {/* ── First two headline lines (below 3D shape) ── */}
             <div className="one-lines-top" aria-hidden="true">
               <span className="line-wrap">
@@ -345,11 +366,6 @@ export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
                       texts={["unforgettable","remarkable","extraordinary","incredible","phenomenal"]}
                       splitBy="words"
                       rotationInterval={2200}
-                      transition={{ duration: 0.25, ease: "easeInOut" }}
-                      initial={{ opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      animatePresenceMode="wait"
                     />
                   </span>
                 </span>
@@ -357,13 +373,7 @@ export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
 
               <p ref={heroParagraphRef}>
                 Hi, I&apos;m{" "}
-                <button
-                  type="button"
-                  onClick={onOpenAbout}
-                  className="hero-about-link"
-                >
-                  <em>Allen</em>
-                </button>
+                <em>Allen</em>
                 . From concept to creation, every project here is crafted to be distinctive, functional, and built to leave a lasting impression. Each piece is thoughtfully designed with meticulous attention to detail, blending creative vision with technical precision to deliver experiences that resonate deeply and stand the test of time.
               </p>
               <div className="one-divider" ref={heroDividerRef}></div>
@@ -401,19 +411,20 @@ export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
                       alt=""
                       className="mag-pattern-thumb mag-pattern-thumb--full"
                       aria-hidden="true"
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                     />
                     <img
                       src={item.image}
                       alt={`${item.title} thumbnail`}
                       className="mag-pattern-thumb mag-pattern-thumb--closed"
-                      loading="lazy"
+                      loading="eager"
+                      fetchPriority={index === 0 ? "high" : "auto"}
                       decoding="async"
                     />
                   </>
                 )}
-                {item.slides?.length > 0 ? (
+                {item.slides?.length > 0 && !item.usePlaceholder ? (
                   <ImageSlideshow images={item.slides} interval={3000} />
                 ) : (
                   <div className="mag-screenshot-placeholder">
@@ -494,191 +505,38 @@ export default function PortfolioView({ refs, handleMenuToggle, onOpenAbout }) {
           </section>
         ))}
 
-        {/* Projects Section */}
+        {/* Projects Section — Helix Ribbon */}
         <div ref={projectsSectionRef} className="projects-section">
-          <div ref={leftColumnRef} className="projects-left-column">
-            <div className="image-stack-wrapper">
-              <div ref={imageStackRef} className="image-stack">
-                <div ref={section6SlotRef} className="section6-slot">
-                  <Link
-                    href="/projects/anomaly-tracker"
-                    className="proj-card"
-                  >
-                    <img
-                      className="proj-card__img"
-                      src="https://picsum.photos/seed/anomaly-tracker/1200/700"
-                      alt="Anomaly Tracker"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <div className="proj-card__overlay" />
-                    <div className="proj-card__meta-top">
-                      <span className="proj-card__category">SYSTEM PROJECT</span>
-                      <span className="proj-card__year">2025</span>
-                    </div>
-                    <h3 className="proj-card__title">Anomaly Tracker</h3>
-                    <div className="proj-card__arrow">
-                      <ArrowUpRight size={22} strokeWidth={2.1} aria-hidden="true" />
-                    </div>
-                  </Link>
-                </div>
-                {PROJECTS.map((project, i) => (
-                  <Link
-                    key={project.title}
-                    href={`/projects/${project.slug}`}
-                    ref={(el) => (stackedImagesRef.current[i] = el)}
-                    className="proj-card"
-                  >
-                    {/* Image revealed on hover */}
-                    <img
-                      className="proj-card__img"
-                      src={project.image}
-                      alt={project.title}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    {/* Dark overlay on hover */}
-                    <div className="proj-card__overlay" />
-                    {/* Top meta row: category + year */}
-                    <div className="proj-card__meta-top">
-                      <span className="proj-card__category">{project.category}</span>
-                      <span className="proj-card__year">{project.year}</span>
-                    </div>
-                    {/* Title bottom-left */}
-                    <h3 className="proj-card__title">{project.title}</h3>
-                    {/* Arrow circle bottom-right */}
-                    <div className="proj-card__arrow">
-                      <ArrowUpRight size={22} strokeWidth={2.1} aria-hidden="true" />
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
+          <div ref={helixScrollRef} className="projects-helix-scroll">
+            <HelixRibbonHero
+              greeting="From Vision"
+              name="to Reality"
+              portrait="/profile-placeholder.svg"
+              portraitAlt="Profile photo placeholder"
+              projects={HELIX_PROJECTS}
+              count={`( ${HELIX_PROJECTS.length} projects )`}
+              bio="A complete archive of digital experiences, products, systems and experiments - from tourism platforms and real estate sites to full-scale management systems."
+              scrollHint="Scroll to explore"
+              background="#FEFFFA"
+              foreground="#092742"
+              active={projectsActive}
+              showNav={false}
+              className="hrh-title-case"
+            />
           </div>
 
-          <div className="projects-right-column">
-            <div className="projects-header">
-              <span className="projects-label">Selected Work</span>
-              <h1>PROJECTS</h1>
-            </div>
-            <div className="services-list">
-              {SERVICES.map((service) => (
-                <div key={service.number} className="service-item">
-                  <span className="service-number">{service.number}</span>
-                  <span className="service-title">{service.title}</span>
-                </div>
-              ))}
-            </div>
-            <div className="projects-description">
-              <p>
-                We craft digital experiences that blend aesthetics with
-                functionality, creating meaningful connections between brands
-                and their audiences.
-              </p>
+          {/* Connected scroll: other pages flow below the project stack */}
+          <div ref={pagesDeckRef} className="connected-pages">
+            <div ref={pagesScrollRef} className="connected-pages__scroll">
+              <ExpertiseContent />
+              <AboutContent />
+              <EventsContent />
+              <ContactContent />
             </div>
           </div>
         </div>
 
-        <div ref={aboutSectionRef} className="about-section">
-          <div ref={aboutScrollRef} className="about-scroll">
-            <div className="about-inner">
-              <div className="about-image-col">
-                <div className="about-image-wrapper about-animate">
-                  <img src="/img 4.png" alt="Portrait" loading="lazy" decoding="async" />
-                  <div className="about-image-badge about-animate">
-                    <span>Available for work</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="about-content-col">
-                <span className="about-label about-animate">About Me</span>
-                <h1 className="about-heading about-animate">
-                  Creative<br />Developer
-                </h1>
-                <p className="about-bio about-animate">
-                  I&apos;m a multidisciplinary designer and developer based in
-                  Tokyo, crafting thoughtful digital experiences at the
-                  intersection of design, code, and motion. I believe in the
-                  quiet power of restraint - where every pixel, every
-                  interaction, serves a purpose.
-                </p>
-                <div className="about-stats about-animate">
-                  {STATS.map((stat) => (
-                    <div key={stat.label} className="about-stat">
-                      <span className="about-stat-value">{stat.value}</span>
-                      <span className="about-stat-label">{stat.label}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="about-skills about-animate">
-                  {SKILLS.map((skill) => (
-                    <span key={skill} className="about-skill-tag">{skill}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="about-timeline">
-              <div className="timeline-inner">
-                <div className="timeline-header">
-                  <span className="timeline-label">Journey</span>
-                  <h2>Events and Trainings</h2>
-                </div>
-
-                <div className="timeline-gallery">
-                  <div className="timeline-gallery-main">
-                    <img src="/img 2.jpg" alt="Team collaboration moment" loading="lazy" decoding="async" />
-                  </div>
-                  <div className="timeline-gallery-side">
-                    <img src="/img 3.png" alt="Group event photo" loading="lazy" decoding="async" />
-                    <div className="timeline-gallery-cert">
-                      <div className="about-cta timeline-cta">
-                        <span className="about-cta-text">Let&apos;s work together</span>
-                        <span className="about-cta-arrow">&#8599;</span>
-                      </div>
-                      <img src="/img 4.png" alt="Certificates and achievements wall" loading="lazy" decoding="async" />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="timeline-list">
-                  {TIMELINE_EVENTS.map((item, i) => (
-                    <article key={`${item.year}-${item.title}-${i}`} className="timeline-item">
-                      <span className="timeline-year">{item.year}</span>
-                      <div className="timeline-dot" aria-hidden="true"></div>
-                      <div className="timeline-content">
-                        <span className="timeline-type">{item.type}</span>
-                        <h3>{item.title}</h3>
-                        <p>{item.details}</p>
-                      </div>
-                      <div className="timeline-media">
-                        <img src={item.image} alt={item.title} loading="lazy" decoding="async" />
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
-
-      <footer
-        ref={footerRef}
-        style={{
-          height: "50vh",
-          width: "100%",
-          backgroundColor: "#0a0a0a",
-          color: "white",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          borderTop: "1px solid rgba(255,255,255,0.1)",
-        }}
-      >
-        <p>(c) 2024 by Jae. All rights reserved.</p>
-      </footer>
     </main>
   );
 }

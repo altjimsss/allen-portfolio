@@ -29,13 +29,9 @@ export default function Page() {
   const wrapperRef = useRef(null);
   const sectionsRef = useRef([]);
   const projectsSectionRef = useRef(null);
-  const leftColumnRef = useRef(null);
-  const imageStackRef = useRef(null);
-  const section6SlotRef = useRef(null);
-  const stackedImagesRef = useRef([]);
-  const aboutSectionRef = useRef(null);
-  const aboutScrollRef = useRef(null);
-  const footerRef = useRef(null);
+  const helixScrollRef = useRef(null);
+  const pagesDeckRef = useRef(null);
+  const pagesScrollRef = useRef(null);
 
   const menuRef = useRef(null);
   const menuPagesRef = useRef([]);
@@ -52,19 +48,13 @@ export default function Page() {
   const animating = useRef(false);
   const phase = useRef("horizontal");
   const scrollProgress = useRef(0);
-  const aboutScrollProgress = useRef(0);
-  const aboutReturnPhase = useRef("scrolling");
-  const openAboutRef = useRef(() => {});
 
 
-  /* ── Hero animation refs ── */
+  /* â”€â”€ Hero animation refs â”€â”€ */
   const heroLinesRef = useRef([]);
   const heroParagraphRef = useRef(null);
   const heroDividerRef = useRef(null);
   const heroSocialsRef = useRef([]);
-  const heroStarRef = useRef(null);
-  const starStop1Ref = useRef(null);
-  const starStop2Ref = useRef(null);
 
   useEffect(() => {
     const handleRejection = (event) => {
@@ -90,7 +80,7 @@ export default function Page() {
         clipPath: CLIP_PATH.init,
         ease: "expo.inOut",
       });
-      // Animate hamburger → X
+      // Animate hamburger â†’ X
       if (lines && lines.length === 3) {
         gsap.to(lines[0], {
           rotation: 45,
@@ -126,7 +116,7 @@ export default function Page() {
           });
         },
       });
-      // Animate X → hamburger
+      // Animate X â†’ hamburger
       if (lines && lines.length === 3) {
         gsap.to(lines[0], {
           rotation: 0,
@@ -154,7 +144,7 @@ export default function Page() {
     isMenuOpen.current = !isMenuOpen.current;
   };
 
-  /* ── Menu animation ── */
+  /* â”€â”€ Menu animation â”€â”€ */
   useGSAP(
     () => {
       const menuEl = menuRef.current;
@@ -185,7 +175,7 @@ export default function Page() {
     { scope: containerRef }
   );
 
-  /* ── Hero / Section 1 text animation + star ── */
+  /* â”€â”€ Hero / Section 1 text animation + star â”€â”€ */
   useGSAP(
     () => {
       const lines = heroLinesRef.current.filter(Boolean);
@@ -201,48 +191,44 @@ export default function Page() {
       }
       if (!lines.length) return;
 
-      /* ── Initial states ── */
-      gsap.set(lines, { yPercent: 120, opacity: 0 });
-      gsap.set(paragraph, { y: 30, opacity: 0 });
+      /* â”€â”€ Initial states (keep hero text & paragraph visible for fast FCP/LCP) â”€â”€ */
+      gsap.set(lines, { yPercent: 18 });
+      gsap.set(paragraph, { y: 12 });
       gsap.set(divider, { scaleX: 0, transformOrigin: "left center" });
-      gsap.set(socials, { y: 20, opacity: 0 });
+      gsap.set(socials, { y: 12 });
 
-      /* ── Main intro timeline ── */
+      /* â”€â”€ Main intro timeline â”€â”€ */
       const tl = gsap.timeline({
-        delay: 0.6,
-        defaults: { ease: "power4.out" },
+        delay: 0.05,
+        defaults: { ease: "power3.out" },
       });
 
       tl.to(lines, {
         yPercent: 0,
-        opacity: 1,
-        duration: 1.4,
-        stagger: 0.12,
-        ease: "power4.out",
+        duration: 0.65,
+        stagger: 0.06,
       });
 
       tl.to(
         paragraph,
-        { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" },
-        "-=0.3"
+        { y: 0, duration: 0.5 },
+        "-=0.4"
       );
 
       tl.to(
         divider,
-        { scaleX: 1, duration: 0.8, ease: "power3.inOut" },
-        "-=0.5"
+        { scaleX: 1, duration: 0.5, ease: "power3.inOut" },
+        "-=0.35"
       );
 
       tl.to(
         socials,
         {
           y: 0,
-          opacity: 1,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: "power3.out",
+          duration: 0.4,
+          stagger: 0.05,
         },
-        "-=0.4"
+        "-=0.35"
       );
 
       const isReducedMotion =
@@ -255,46 +241,31 @@ export default function Page() {
     { scope: containerRef }
   );
 
-  /* ── Main horizontal / scroll / about / footer logic ── */
+  /* â”€â”€ Main horizontal / scroll logic â”€â”€ */
   useGSAP(
     () => {
       if (
         !wrapperRef.current ||
         !projectsSectionRef.current ||
-        !leftColumnRef.current ||
-        !imageStackRef.current ||
-        !section6SlotRef.current ||
-        !aboutSectionRef.current ||
-        !aboutScrollRef.current ||
-        !footerRef.current
+        !helixScrollRef.current ||
+        !pagesDeckRef.current ||
+        !pagesScrollRef.current
       )
         return;
 
       const sections = sectionsRef.current.filter(Boolean);
       const numSections = sections.length;
       const projectsSection = projectsSectionRef.current;
-      const leftColumn = leftColumnRef.current;
-      const imageStack = imageStackRef.current;
-      const section6Slot = section6SlotRef.current;
-      const stackedImages = stackedImagesRef.current.filter(Boolean);
-      const aboutSection = aboutSectionRef.current;
-      const aboutScroll = aboutScrollRef.current;
-      const footer = footerRef.current;
+      const helixScroll = helixScrollRef.current;
+      const pagesDeck = pagesDeckRef.current;
+      const pagesScroll = pagesScrollRef.current;
       const navLogo = navLogoRef.current;
       const navLogoTarget = navLogoTargetRef.current;
       const navBrandText = navBrandTextRef.current;
       const lastSection = sections[numSections - 1];
 
-      const itemHeight = 240;
-      const totalItems = 1 + stackedImages.length;
-      const totalStackHeight = itemHeight * totalItems;
-      const getMaxScroll = () => {
-        const viewportHeight = window.innerHeight;
-        return Math.max(0, totalStackHeight - viewportHeight);
-      };
-
-      const originalParent = lastSection.parentNode;
-      const originalNextSibling = lastSection.nextSibling;
+      const getMaxScroll = () =>
+        Math.max(0, helixScroll.scrollHeight - helixScroll.clientHeight);
 
       // Detect if user directly loaded ?view=projects or ?slide=3
       const searchParams = new URLSearchParams(window.location.search);
@@ -304,8 +275,8 @@ export default function Page() {
       const initialIndex = !isNaN(parsedStart) && parsedStart >= 0 && parsedStart < numSections ? parsedStart : (isDirectProjects ? numSections - 1 : 0);
       currentIndex.current = initialIndex;
 
-      let targetScroll = itemHeight;
-      let currentScroll = isDirectProjects ? itemHeight : 0;
+      let targetScroll = 0;
+      let currentScroll = 0;
       let scrollVelocity = 0;
 
       const getPeekAmount = () => {
@@ -320,40 +291,40 @@ export default function Page() {
       };
 
       const getSectionXPercent = (sectionIdx, activeIdx) => {
-        // Right-peek sizes when Blue is active: Pink=13vw (80→93), Green=7vw (93→100)
+        // Right-peek sizes when Blue is active: Pink=13vw (80â†’93), Green=7vw (93â†’100)
         // Left-peek sizes mirror this symmetrically:
         //   Blue left peek  = 7vw  (same as Green right-peek when Blue active)
         //   Pink left peek  = 13vw (same as Pink right-peek when Blue active)
-        // Green right-peek when Pink active = 13vw (87→100) — same as Pink when Blue active
+        // Green right-peek when Pink active = 13vw (87â†’100) â€” same as Pink when Blue active
 
-        // Section 0 (Hero): active → 0, otherwise off-screen left (-57% matches the 57vw container width and slide 1's starting position)
+        // Section 0 (Hero): active â†’ 0, otherwise off-screen left (-57% matches the 57vw container width and slide 1's starting position)
         if (sectionIdx === 0) return activeIdx === 0 ? 0 : -57;
 
         // Hero active: all slides peek as thin strips on the RIGHT
         if (activeIdx === 0) {
-          if (sectionIdx === 1) return 57;  // blue peek right (57%→80%)
-          if (sectionIdx === 2) return 80;  // pink peek right (80%→93%, 13vw)
-          if (sectionIdx === 3) return 93;  // green peek right (93%→100%, 7vw)
+          if (sectionIdx === 1) return 57;  // blue peek right (57%â†’80%)
+          if (sectionIdx === 2) return 80;  // pink peek right (80%â†’93%, 13vw)
+          if (sectionIdx === 3) return 93;  // green peek right (93%â†’100%, 7vw)
         }
 
-        // Blue active: Blue fills 0→80%, pink=13vw, green=7vw right peeks
+        // Blue active: Blue fills 0â†’80%, pink=13vw, green=7vw right peeks
         if (activeIdx === 1) {
           if (sectionIdx === 1) return 0;   // blue active
-          if (sectionIdx === 2) return 80;  // pink peek right (13vw: 80→93)
-          if (sectionIdx === 3) return 93;  // green peek right (7vw: 93→100)
+          if (sectionIdx === 2) return 80;  // pink peek right (13vw: 80â†’93)
+          if (sectionIdx === 3) return 93;  // green peek right (7vw: 93â†’100)
         }
 
-        // Pink active: Blue peeks LEFT 7vw (0→7%), Pink fills 7→87%, Green peeks right 13vw (87→100)
+        // Pink active: Blue peeks LEFT 7vw (0â†’7%), Pink fills 7â†’87%, Green peeks right 13vw (87â†’100)
         if (activeIdx === 2) {
-          if (sectionIdx === 1) return 0;   // blue left peek (7vw: 0→7%)
+          if (sectionIdx === 1) return 0;   // blue left peek (7vw: 0â†’7%)
           if (sectionIdx === 2) return 7;   // pink active, starts at 7%
-          if (sectionIdx === 3) return 87;  // green right peek (13vw: 87→100%) ← matches Pink when Blue active
+          if (sectionIdx === 3) return 87;  // green right peek (13vw: 87â†’100%) â† matches Pink when Blue active
         }
 
-        // Green active: Blue=7vw left, Pink=13vw left, Green fills 20→100%
+        // Green active: Blue=7vw left, Pink=13vw left, Green fills 20â†’100%
         if (activeIdx === 3) {
-          if (sectionIdx === 1) return 0;   // blue left peek (7vw: 0→7%)
-          if (sectionIdx === 2) return 7;   // pink left peek (13vw: 7→20%)
+          if (sectionIdx === 1) return 0;   // blue left peek (7vw: 0â†’7%)
+          if (sectionIdx === 2) return 7;   // pink left peek (13vw: 7â†’20%)
           if (sectionIdx === 3) return 20;  // green active, starts at 20%
         }
 
@@ -454,22 +425,15 @@ export default function Page() {
           left: 0,
           width: "100%",
           height: "100%",
-          zIndex: numSections - 1,
+          zIndex: numSections + 5,
           opacity: 1,
+          yPercent: 0,
           visibility: "visible",
         });
-        gsap.set(imageStack, { y: -itemHeight });
-        scrollProgress.current = itemHeight;
-        gsap.set(section6Slot, {
-          height: itemHeight,
-          minHeight: itemHeight,
-          position: "relative",
-        });
-        const rightColItems = projectsSection.querySelectorAll(
-          ".projects-label, .projects-header h1, .service-item, .projects-description"
-        );
-        gsap.set(rightColItems, { opacity: 1, y: 0 });
+        helixScroll.scrollTop = 0;
+        projectsSection.classList.add("is-projects-active");
       } else {
+        projectsSection.classList.remove("is-projects-active");
         gsap.set(projectsSection, {
           position: "absolute",
           top: 0,
@@ -478,42 +442,23 @@ export default function Page() {
           height: "100%",
           zIndex: 0,
           opacity: 0,
+          yPercent: 100,
           visibility: "hidden",
         });
-        gsap.set(imageStack, { y: 0 });
-        gsap.set(section6Slot, {
-          height: itemHeight,
-          minHeight: itemHeight,
-          position: "relative",
-        });
-        const rightColItems = projectsSection.querySelectorAll(
-          ".projects-label, .projects-header h1, .service-item, .projects-description"
-        );
-        gsap.set(rightColItems, { opacity: 0, y: 28 });
       }
 
-      gsap.set(aboutSection, {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-        xPercent: 100,
-        zIndex: numSections + 15,
-        visibility: "hidden",
-      });
-      gsap.set(aboutScroll, { scrollTop: 0 });
+      /* Connected pages deck (Expertise -> About -> Events -> Contact) */
+      gsap.set(pagesDeck, { yPercent: 100, visibility: "hidden" });
+      gsap.set(pagesScroll, { y: 0 });
+      let pagesTarget = 0;
+      let pagesCurrent = 0;
+      let pagesVelocity = 0;
+      let pagesTopOverscroll = 0;
+      let pagesOverscrollTimer = null;
+      const getPagesMaxScroll = () =>
+        Math.max(0, pagesScroll.scrollHeight - window.innerHeight);
 
-      gsap.set(footer, {
-        yPercent: 100,
-        position: "fixed",
-        bottom: 0,
-        left: 0,
-        width: "100%",
-        zIndex: numSections + 20,
-      });
-
-      /* ── Nav pill: init state ── */
+      /* â”€â”€ Nav pill: init state â”€â”€ */
       const navPill = navPillRef.current;
       const navPillLinks = navPillLinksRef.current;
       const menuButton = menuButtonRef.current;
@@ -602,322 +547,165 @@ export default function Page() {
         lastSection.classList.remove("is-active", "is-opening");
         hideSlideFooter(lastSection);
 
-        const rightColItems = projectsSection.querySelectorAll(
-          ".projects-label, .projects-header h1, .service-item, .projects-description"
-        );
-        gsap.set(rightColItems, { opacity: 0, y: 28 });
+        helixScroll.scrollTop = 0;
+        targetScroll = 0;
+        currentScroll = 0;
+        scrollVelocity = 0;
+        topOverscroll = 0;
+        bottomOverscroll = 0;
 
         gsap.set(projectsSection, {
           visibility: "visible",
-          zIndex: numSections - 1,
-          opacity: 0,
+          zIndex: numSections + 5,
+          opacity: 1,
+          yPercent: 100,
         });
 
-        setTimeout(() => {
-          const sectionRect = lastSection.getBoundingClientRect();
-          const slotRect = section6Slot.getBoundingClientRect();
-
-          // Transform origin top-left: shrinks inward from lower-right towards top-left
-          gsap.set(lastSection, { transformOrigin: "top left" });
-
-          const scale = slotRect.width / sectionRect.width;
-          const targetX = slotRect.left - sectionRect.left;
-          const targetY = slotRect.top - sectionRect.top;
-
-          const tl = gsap.timeline({
-            defaults: { duration: 1.15, ease: "power3.inOut" },
-            onComplete: () => {
-              // Hide the slide — the section6-slot already has the Anomaly Tracker card
-              gsap.set(lastSection, {
-                opacity: 0,
-                visibility: "hidden",
-                scale: 1,
-                x: 0,
-                y: 0,
-                transform: "none",
-              });
-
-              // Smooth momentum auto 1 scroll so the start of the project card is the 1st card
-              gsap.to(imageStack, {
-                y: -itemHeight,
-                duration: 0.9,
-                ease: "power3.out",
-                onComplete: () => {
-                  scrollProgress.current = itemHeight;
-                  targetScroll = itemHeight;
-                  currentScroll = itemHeight;
-                  scrollVelocity = 0;
-                  topOverscroll = 0;
-                  bottomOverscroll = 0;
-                  phase.current = "scrolling";
-                  animating.current = false;
-                  window.history.pushState(null, "", "/projects");
-
-                  // Entrance animation for right column after Slide 3 shrinks and auto-scrolls by 1
-                  gsap.to(rightColItems, {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.75,
-                    stagger: 0.08,
-                    ease: "power3.out",
-                  });
-                },
-              });
-            },
-          });
-
-          tl.to(projectsSection, { opacity: 1, duration: 0.75 }, 0);
-          tl.fromTo(leftColumn, { opacity: 0 }, { opacity: 1, duration: 0.55 }, 0.15);
-          tl.to(
-            lastSection,
-            {
-              scale,
-              x: targetX,
-              y: targetY,
-              borderRadius: "0rem",
-              zIndex: numSections + 10,
-            },
-            0
-          );
-        }, 10);
+        gsap.to(projectsSection, {
+          yPercent: 0,
+          duration: 0.85,
+          ease: "power3.inOut",
+          onComplete: () => {
+            gsap.set(lastSection, { opacity: 0, visibility: "hidden" });
+            phase.current = "scrolling";
+            animating.current = false;
+            projectsSection.classList.add("is-projects-active");
+            window.history.pushState(null, "", "/projects");
+          },
+        });
       }
 
       function exitProjects() {
         if (animating.current) return;
         animating.current = true;
-
-        const executeExit = () => {
-          const slotRect = section6Slot.getBoundingClientRect();
-          const targetXPercent = getSectionXPercent(numSections - 1, numSections - 1);
-
-          const tl = gsap.timeline({
-            defaults: { duration: 1.15, ease: "power3.inOut" },
-            onStart: () => {
-              lastSection.classList.add("is-opening");
-              // Show slide again at slot position
-              gsap.set(lastSection, {
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: "100%",
-                zIndex: numSections + 10,
-                transformOrigin: "top left",
-                opacity: 1,
-                visibility: "visible",
-              });
-              const currentScale = slotRect.width / window.innerWidth;
-              gsap.set(lastSection, {
-                scale: currentScale,
-                xPercent: 0,
-                x: slotRect.left,
-                y: slotRect.top,
-              });
-
-              sections.forEach((sec, i) => {
-                if (i < numSections - 1) {
-                  gsap.set(sec, {
-                    xPercent: getSectionXPercent(i, numSections - 1),
-                    zIndex: i + 1,
-                  });
-                  const badge = sec.querySelector(".mag-index");
-                  if (badge) {
-                    gsap.set(badge, { right: getIndexRight(i, numSections - 1) });
-                  }
-                  const block = sec.querySelector(".mag-pattern-block");
-                  if (block && i > 0) {
-                    const dist = Math.min(Math.abs(i - (numSections - 1)), 2);
-                    gsap.set(block, DISTANCE_BLOCKS[dist]);
-                  }
-                }
-              });
-              const lastBadge = lastSection.querySelector(".mag-index");
-              if (lastBadge) {
-                gsap.set(lastBadge, { right: getIndexRight(numSections - 1, numSections - 1) });
-              }
-            },
-            onComplete: () => {
-              phase.current = "horizontal";
-              currentIndex.current = numSections - 1;
-              animating.current = false;
-              lastSection.classList.remove("is-opening");
-              lastSection.classList.add("is-active");
-              animateSlideFooterIn(lastSection);
-              window.history.pushState(null, "", "/?slide=3");
-            },
-          });
-
-          const rightColItems = projectsSection.querySelectorAll(
-            ".projects-label, .projects-header h1, .service-item, .projects-description"
-          );
-          tl.to(rightColItems, { opacity: 0, y: 18, duration: 0.25 }, 0);
-          tl.to(leftColumn, { opacity: 0, duration: 0.35 }, 0);
-          // Reverse: expand from top-left card back outward to lower-right full slide
-          tl.to(
-            lastSection,
-            {
-              scale: 1,
-              x: 0,
-              y: 0,
-              xPercent: targetXPercent,
-              borderRadius: "0rem",
-              zIndex: numSections,
-            },
-            0
-          );
-          tl.to(projectsSection, { opacity: 0, duration: 0.6 }, 0.2);
-          tl.set(projectsSection, { visibility: "hidden", zIndex: 0 }, 0.8);
-        };
-
         scrollVelocity = 0;
-        // First smoothly scroll back to 0 so the docked card is visible
-        if (scrollProgress.current > 0) {
-          gsap.to(imageStack, {
-            y: 0,
-            duration: 0.45,
-            ease: "power2.out",
-            onComplete: () => {
-              scrollProgress.current = 0;
-              targetScroll = itemHeight;
-              currentScroll = 0;
-              scrollVelocity = 0;
-              topOverscroll = 0;
-              bottomOverscroll = 0;
-              executeExit();
-            },
-          });
-        } else {
-          executeExit();
-        }
-      }
 
-      function enterAbout(returnPhase = "scrolling") {
-        if (animating.current) return;
-        animating.current = true;
-        aboutReturnPhase.current = returnPhase;
-        aboutScrollProgress.current = 0;
-        gsap.set(aboutScroll, { scrollTop: 0 });
-
-        gsap.set(aboutSection, { visibility: "visible", xPercent: 100 });
-
-        gsap.to(aboutSection, {
-          xPercent: 0,
-          duration: SLIDE_DURATION * 1.1,
-          ease: SLIDE_EASE,
-          onComplete: () => {
-            phase.current = "about";
-            animating.current = false;
-          },
-        });
-      }
-
-      function exitAbout() {
-        if (animating.current) return;
-        animating.current = true;
-
-        const tl = gsap.timeline({
-          defaults: { duration: SLIDE_DURATION * 1.1, ease: SLIDE_EASE },
-          onComplete: () => {
-            gsap.set(aboutSection, { visibility: "hidden" });
-            aboutScrollProgress.current = 0;
-            gsap.set(aboutScroll, { scrollTop: 0 });
-            phase.current = aboutReturnPhase.current;
-            animating.current = false;
-          },
+        const targetXPercent = getSectionXPercent(numSections - 1, numSections - 1);
+        lastSection.classList.add("is-opening");
+        gsap.set(lastSection, {
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "100%",
+          zIndex: numSections,
+          xPercent: targetXPercent,
+          opacity: 1,
+          visibility: "visible",
         });
 
-        tl.to(aboutSection, { xPercent: 100 });
-      }
-
-      function scrollAbout(direction) {
-        if (animating.current) return;
-
-        const maxAboutScroll = Math.max(
-          0,
-          aboutScroll.scrollHeight - aboutScroll.clientHeight
-        );
-        const scrollAmount = Math.max(140, aboutScroll.clientHeight * 0.34);
-        const newProgress = aboutScrollProgress.current + direction * scrollAmount;
-
-        if (newProgress < 0) {
-          if (aboutScrollProgress.current === 0) {
-            exitAbout();
-          } else {
-            animating.current = true;
-            gsap.to(aboutScroll, {
-              scrollTop: 0,
-              duration: SLIDE_DURATION * 0.7,
-              ease: SLIDE_EASE,
-              onComplete: () => {
-                aboutScrollProgress.current = 0;
-                animating.current = false;
-              },
-            });
-          }
-          return;
-        }
-
-        if (newProgress > maxAboutScroll) {
-          aboutScrollProgress.current = maxAboutScroll;
-          if (aboutScrollProgress.current >= maxAboutScroll - 2) {
-            showFooter();
-          }
-          return;
-        }
-
-        animating.current = true;
-        gsap.to(aboutScroll, {
-          scrollTop: newProgress,
-          duration: SLIDE_DURATION * 0.65,
-          ease: SLIDE_EASE,
-          onComplete: () => {
-            aboutScrollProgress.current = newProgress;
-            animating.current = false;
-          },
-        });
-      }
-
-      function showFooter() {
-        if (animating.current) return;
-        animating.current = true;
-        gsap.to(footer, {
-          yPercent: 0,
-          duration: SLIDE_DURATION,
-          ease: SLIDE_EASE,
-          onComplete: () => {
-            phase.current = "footer";
-            animating.current = false;
-          },
-        });
-      }
-
-      function hideFooter() {
-        if (animating.current) return;
-        animating.current = true;
-        gsap.to(footer, {
+        gsap.to(projectsSection, {
           yPercent: 100,
-          duration: SLIDE_DURATION,
-          ease: SLIDE_EASE,
+          duration: 0.75,
+          ease: "power3.inOut",
           onComplete: () => {
-            phase.current = "about";
+            projectsSection.classList.remove("is-projects-active");
+            gsap.set(projectsSection, { visibility: "hidden", opacity: 0, zIndex: 0 });
+            phase.current = "horizontal";
+            currentIndex.current = numSections - 1;
+            animating.current = false;
+            lastSection.classList.remove("is-opening");
+            lastSection.classList.add("is-active");
+            animateSlideFooterIn(lastSection);
+            window.history.pushState(null, "", "/?slide=3");
+          },
+        });
+      }
+
+      function enterPages() {
+        if (animating.current) return;
+        animating.current = true;
+        scrollVelocity = 0;
+        pagesVelocity = 0;
+        pagesTarget = 0;
+        pagesCurrent = 0;
+        pagesTopOverscroll = 0;
+        gsap.set(pagesScroll, { y: 0 });
+        gsap.set(pagesDeck, { visibility: "visible", yPercent: 100 });
+        gsap.to(pagesDeck, {
+          yPercent: 0,
+          duration: 0.9,
+          ease: "power3.inOut",
+          onComplete: () => {
+            phase.current = "pages";
             animating.current = false;
           },
         });
       }
+
+      function exitPages() {
+        if (animating.current) return;
+        animating.current = true;
+        pagesVelocity = 0;
+        gsap.to(pagesDeck, {
+          yPercent: 100,
+          duration: 0.8,
+          ease: "power3.inOut",
+          onComplete: () => {
+            gsap.set(pagesDeck, { visibility: "hidden" });
+            gsap.set(pagesScroll, { y: 0 });
+            pagesTarget = 0;
+            pagesCurrent = 0;
+            pagesTopOverscroll = 0;
+            targetScroll = getMaxScroll();
+            currentScroll = getMaxScroll();
+            helixScroll.scrollTop = currentScroll;
+            scrollVelocity = 0;
+            phase.current = "scrolling";
+            animating.current = false;
+          },
+        });
+      }
+
+      function handlePagesScroll(deltaY) {
+        if (animating.current) return;
+
+        const maxScroll = getPagesMaxScroll();
+        if (pagesOverscrollTimer) clearTimeout(pagesOverscrollTimer);
+        pagesOverscrollTimer = setTimeout(() => {
+          pagesTopOverscroll = 0;
+        }, 300);
+
+        if (deltaY < 0 && pagesTarget <= 6) {
+          pagesTopOverscroll += Math.abs(deltaY);
+          if (pagesTopOverscroll >= 35) {
+            pagesTopOverscroll = 0;
+            pagesVelocity = 0;
+            exitPages();
+          }
+          return;
+        }
+
+        if (deltaY > 0 && pagesTarget >= maxScroll - 6) {
+          pagesVelocity = 0;
+          return;
+        }
+
+        pagesTopOverscroll = 0;
+        pagesVelocity += deltaY * 0.55;
+      }
+
+      const updatePagesScroll = () => {
+        if (phase.current !== "pages" || animating.current) return;
+
+        const maxScroll = getPagesMaxScroll();
+        if (
+          Math.abs(pagesVelocity) > 0.04 ||
+          Math.abs(pagesTarget - pagesCurrent) > 0.04
+        ) {
+          pagesVelocity *= 0.92;
+          pagesTarget += pagesVelocity;
+          pagesTarget = Math.max(0, Math.min(maxScroll, pagesTarget));
+          pagesCurrent += (pagesTarget - pagesCurrent) * 0.08;
+          gsap.set(pagesScroll, { y: -pagesCurrent });
+        }
+      };
+
+      gsap.ticker.add(updatePagesScroll);
 
       function navigate(direction) {
         if (isMenuOpen.current) return;
         if (animating.current) return;
-
-        if (phase.current === "footer") {
-          if (direction === -1) hideFooter();
-          return;
-        }
-
-        if (phase.current === "about") {
-          scrollAbout(direction);
-          return;
-        }
 
         if (phase.current === "scrolling") {
           return;
@@ -931,7 +719,7 @@ export default function Page() {
         const target = currentIndex.current + direction;
         if (target < 0 || target >= numSections) return;
 
-        /* ── Nav pill ↔ menu pill animation ── */
+        /* â”€â”€ Nav pill â†” menu pill animation â”€â”€ */
         if (navPill && navPillLinks && navPillLinksWidth > 0 && navPillExpandedWidth > 0 && menuButtonWidth > 0) {
           const wasHero = currentIndex.current === 0;
           const isHero = target === 0;
@@ -1065,7 +853,6 @@ export default function Page() {
         if (animating.current) return;
 
         const maxScroll = getMaxScroll();
-        const minScroll = itemHeight;
 
         if (overscrollTimer) clearTimeout(overscrollTimer);
         overscrollTimer = setTimeout(() => {
@@ -1073,10 +860,9 @@ export default function Page() {
           bottomOverscroll = 0;
         }, 300);
 
-        // Scrolling up at or near card 1: trigger reverse expansion
-        if (deltaY < 0 && targetScroll <= minScroll + 6) {
+        // Scrolling up at the top of the Helix Ribbon: return to Slide 3
+        if (deltaY < 0 && targetScroll <= 6) {
           topOverscroll += Math.abs(deltaY);
-          bottomOverscroll = 0;
           if (topOverscroll >= 35) {
             topOverscroll = 0;
             scrollVelocity = 0;
@@ -1085,14 +871,13 @@ export default function Page() {
           return;
         }
 
-        // Scrolling down at bottom of stack: enter about section
+        // Scrolling down at the bottom of the Helix Ribbon: continue into the pages
         if (deltaY > 0 && targetScroll >= maxScroll - 6) {
-          bottomOverscroll += deltaY;
-          topOverscroll = 0;
-          if (bottomOverscroll >= 50) {
+          bottomOverscroll += Math.abs(deltaY);
+          if (bottomOverscroll >= 35) {
             bottomOverscroll = 0;
             scrollVelocity = 0;
-            enterAbout();
+            enterPages();
           }
           return;
         }
@@ -1101,46 +886,24 @@ export default function Page() {
         bottomOverscroll = 0;
 
         // Smooth momentum inertia
-        scrollVelocity += deltaY * 0.55;
+        scrollVelocity += deltaY * 0.65;
       }
 
       // Smooth momentum physics loop on GSAP ticker
-      let imgLagY = 0;
       const updateStackScroll = () => {
         if (phase.current !== "scrolling") return;
         if (animating.current) return;
 
         const maxScroll = getMaxScroll();
-        const minScroll = itemHeight;
 
         if (Math.abs(scrollVelocity) > 0.04 || Math.abs(targetScroll - currentScroll) > 0.04) {
-          // Coasting friction — 0.92 gives floaty smooth coast
-          scrollVelocity *= 0.92;
+          scrollVelocity *= 0.9;
           targetScroll += scrollVelocity;
-          targetScroll = Math.max(minScroll, Math.min(maxScroll, targetScroll));
+          targetScroll = Math.max(0, Math.min(maxScroll, targetScroll));
 
-          // Spring damping lerp — 0.08 is silky smooth
-          const prevScroll = currentScroll;
-          currentScroll += (targetScroll - currentScroll) * 0.08;
-          const scrollDelta = currentScroll - prevScroll;
-
-          gsap.set(imageStack, { y: -currentScroll });
+          currentScroll += (targetScroll - currentScroll) * 0.1;
+          helixScroll.scrollTop = currentScroll;
           scrollProgress.current = currentScroll;
-
-          // Parallax inertia delay for images inside the cards
-          const targetLag = Math.max(-28, Math.min(28, scrollDelta * 2.8));
-          imgLagY += (targetLag - imgLagY) * 0.12;
-
-          const imgs = imageStack.querySelectorAll(".proj-card__img");
-          imgs.forEach((img) => {
-            gsap.set(img, { y: imgLagY });
-          });
-        } else if (Math.abs(imgLagY) > 0.05) {
-          imgLagY += (0 - imgLagY) * 0.1;
-          const imgs = imageStack.querySelectorAll(".proj-card__img");
-          imgs.forEach((img) => {
-            gsap.set(img, { y: imgLagY });
-          });
         }
       };
 
@@ -1155,37 +918,34 @@ export default function Page() {
           if (isMenuOpen.current) return;
           if (phase.current === "scrolling") {
             handleStackScroll(self.deltaY);
+          } else if (phase.current === "pages") {
+            handlePagesScroll(self.deltaY);
           }
         },
         onMove: (self) => {
           if (isMenuOpen.current) return;
-          if (phase.current === "scrolling" && self.isDragging) {
+          if (!self.isDragging) return;
+          if (phase.current === "scrolling") {
             handleStackScroll(self.deltaY);
+          } else if (phase.current === "pages") {
+            handlePagesScroll(self.deltaY);
           }
         },
         onUp: () => {
-          if (phase.current !== "scrolling") {
+          if (phase.current === "horizontal") {
             navigate(-1);
           }
         },
         onDown: () => {
-          if (phase.current !== "scrolling") {
+          if (phase.current === "horizontal") {
             navigate(1);
           }
         },
       });
 
-      openAboutRef.current = () => enterAbout(phase.current === "scrolling" ? "scrolling" : "horizontal");
-
       return () => {
         gsap.ticker.remove(updateStackScroll);
-        if (lastSection.parentNode === section6Slot) {
-          if (originalNextSibling) {
-            originalParent.insertBefore(lastSection, originalNextSibling);
-          } else {
-            originalParent.appendChild(lastSection);
-          }
-        }
+        gsap.ticker.remove(updatePagesScroll);
       };
     },
     { scope: containerRef }
@@ -1210,27 +970,20 @@ export default function Page() {
     wrapperRef,
     sectionsRef,
     heroLinesRef,
-    heroStarRef,
-    starStop1Ref,
-    starStop2Ref,
     heroParagraphRef,
     heroDividerRef,
     heroSocialsRef,
     projectsSectionRef,
-    leftColumnRef,
-    imageStackRef,
-    section6SlotRef,
-    stackedImagesRef,
-    aboutSectionRef,
-    aboutScrollRef,
-    footerRef,
+    helixScrollRef,
+    pagesDeckRef,
+    pagesScrollRef,
   };
 
   return (
     <PortfolioView
       refs={refs}
       handleMenuToggle={handleMenuToggle}
-      onOpenAbout={() => openAboutRef.current()}
     />
   );
 }
+

@@ -86,7 +86,7 @@ export const TIMELINE_EVENTS = [
   },
 ];
 
-export const MENU_PAGES = ["Home", "Projects", "Expertise", "Agency", "Contact"];
+export const MENU_PAGES = ["Home", "Projects", "Expertise", "About", "Events", "Contact"];
 export const MENU_LOCATION = ["ALLEN", "9 quai Andre Lassagne", "69001 Lyon", "France"];
 export const MENU_SOCIALS = ["Instagram", "Linkedin", "Twitter", "Facebook"];
 export const MENU_TITLE = ["A", "L", "L", "E", "N"];
@@ -132,12 +132,13 @@ export const FEATURE_SECTIONS = [
   },
   {
     className: "four",
-    image: "https://upload.wikimedia.org/wikipedia/commons/3/30/Municipal_Hall_of_San_Pascual%2C_Batangas.jpg",
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Municipal_Hall_of_San_Pascual%2C_Batangas.jpg/800px-Municipal_Hall_of_San_Pascual%2C_Batangas.jpg",
     githubUrl: "https://github.com/Alvin-progg/anomaly-tracker",
     githubLabel: "github.com/Alvin-progg/anomaly-tracker",
     year: "2025",
     category: "SYSTEM PROJECT / CLIENT",
     role: "PROJECT LEAD & QA ENGINEER",
+    usePlaceholder: true,
     slides: [
       "/anomaly-tracker/11-login.jpg",
       "/anomaly-tracker/07-dashboard.png",
@@ -162,5 +163,127 @@ export const FEATURE_SECTIONS = [
     ],
     title: "Anomaly Tracker",
     description: "Led and QA-tested an anomaly detection system for the Budget Office of the Municipality of San Pascual, Batangas — a Conexus client project. Flags irregular budget entries and spending patterns to support audit-readiness and financial data integrity.",
+  },
+];
+
+// Unified list for the full projects archive (/projects/all).
+// De-duplicates the overlap between FEATURE_SECTIONS and PROJECTS.
+export const ALL_PROJECTS = [
+  {
+    slug: "taal",
+    title: FEATURE_SECTIONS[0].title,
+    category: FEATURE_SECTIONS[0].category,
+    year: FEATURE_SECTIONS[0].year,
+    role: FEATURE_SECTIONS[0].role,
+    image: FEATURE_SECTIONS[0].image,
+    description: FEATURE_SECTIONS[0].description,
+  },
+  {
+    slug: "jewellz-realty",
+    title: FEATURE_SECTIONS[1].title,
+    category: FEATURE_SECTIONS[1].category,
+    year: FEATURE_SECTIONS[1].year,
+    role: FEATURE_SECTIONS[1].role,
+    image: FEATURE_SECTIONS[1].image,
+    description: FEATURE_SECTIONS[1].description,
+  },
+  {
+    slug: "anomaly-tracker",
+    title: FEATURE_SECTIONS[2].title,
+    category: FEATURE_SECTIONS[2].category,
+    year: FEATURE_SECTIONS[2].year,
+    role: FEATURE_SECTIONS[2].role,
+    image: FEATURE_SECTIONS[2].slides[0],
+    description: FEATURE_SECTIONS[2].description,
+  },
+  {
+    slug: "project-delta",
+    title: "Project Delta",
+    category: "CREATIVE DIRECTION",
+    year: "2024",
+    role: "CREATIVE DIRECTOR & DESIGNER",
+    image: "https://picsum.photos/seed/project-delta/1200/700",
+    description:
+      "A creative direction and visual identity concept exploring bold typography, kinetic grid systems, and editorial layouts for a modern digital publication.",
+  },
+  {
+    slug: "project-epsilon",
+    title: "Project Epsilon",
+    category: "MOTION DESIGN",
+    year: "2024",
+    role: "MOTION DESIGNER & DEVELOPER",
+    image: "https://picsum.photos/seed/project-epsilon/1200/700",
+    description:
+      "An interactive motion design showcase combining WebGL shaders, GSAP scroll choreography, and fluid micro-interactions.",
+  },
+  {
+    slug: "project-zeta",
+    title: "Project Zeta",
+    category: "DIGITAL CRAFT",
+    year: "2024",
+    role: "FULL-STACK CREATIVE DEVELOPER",
+    image: "https://picsum.photos/seed/project-zeta/1200/700",
+    description:
+      "A digital craft exploration focused on spatial interfaces, momentum-driven navigation, and clean Swiss typographic hierarchy.",
+  },
+  {
+    slug: "project-eta",
+    title: "Project Eta",
+    category: "WEB APPLICATION",
+    year: "2024",
+    role: "FRONTEND ENGINEER",
+    image: "https://picsum.photos/seed/project-eta/1200/700",
+    description:
+      "A responsive web application built with modular UI components, real-time filtering, and fast client-side state transitions.",
+  },
+  {
+    slug: "project-theta",
+    title: "Project Theta",
+    category: "BRAND SYSTEM",
+    year: "2024",
+    role: "DESIGNER & DEVELOPER",
+    image: "https://picsum.photos/seed/project-theta/1200/700",
+    description:
+      "A digital brand guideline and interactive component showcase translating print typography into adaptive web layouts.",
+  },
+  {
+    slug: "project-iota",
+    title: "Project Iota",
+    category: "DASHBOARD UI",
+    year: "2023",
+    role: "UI/UX & FRONTEND DEVELOPER",
+    image: "https://picsum.photos/seed/project-iota/1200/700",
+    description:
+      "An analytics and operations dashboard designed for clear data hierarchy, keyboard navigation, and rapid status scanning.",
+  },
+  {
+    slug: "project-kappa",
+    title: "Project Kappa",
+    category: "E-COMMERCE",
+    year: "2023",
+    role: "FULL-STACK DEVELOPER",
+    image: "https://picsum.photos/seed/project-kappa/1200/700",
+    description:
+      "A streamlined storefront experience featuring instant product previews, mobile-first checkout flows, and lightweight assets.",
+  },
+  {
+    slug: "project-lambda",
+    title: "Project Lambda",
+    category: "EDITORIAL",
+    year: "2023",
+    role: "CREATIVE DEVELOPER",
+    image: "https://picsum.photos/seed/project-lambda/1200/700",
+    description:
+      "An editorial storytelling layout pairing expressive display serif typography with structured horizontal pacing.",
+  },
+  {
+    slug: "project-mu",
+    title: "Project Mu",
+    category: "INTERACTIVE LAB",
+    year: "2023",
+    role: "CREATIVE TECHNOLOGIST",
+    image: "https://picsum.photos/seed/project-mu/1200/700",
+    description:
+      "An experimental micro-interaction and motion study focused on smooth 60fps transitions across desktop and mobile viewports.",
   },
 ];

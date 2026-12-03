@@ -1,9 +1,5 @@
 "use client";
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useState } from "react";
-import {
-  motion,
-  AnimatePresence,
-} from "framer-motion";
 
 function cn(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -13,12 +9,6 @@ const RotatingText = forwardRef(
   (
     {
       texts,
-      transition = { type: "spring", damping: 25, stiffness: 300 },
-      initial = { y: "100%", opacity: 0 },
-      animate = { y: 0, opacity: 1 },
-      exit = { y: "-120%", opacity: 0 },
-      animatePresenceMode = "wait",
-      animatePresenceInitial = false,
       rotationInterval = 2000,
       staggerDuration = 0,
       staggerFrom = "first",
@@ -72,16 +62,13 @@ const RotatingText = forwardRef(
 
     const getStaggerDelay = useCallback(
       (index, totalChars) => {
+        if (!staggerDuration) return 0;
         const total = totalChars;
         if (staggerFrom === "first") return index * staggerDuration;
         if (staggerFrom === "last") return (total - 1 - index) * staggerDuration;
         if (staggerFrom === "center") {
           const center = Math.floor(total / 2);
           return Math.abs(center - index) * staggerDuration;
-        }
-        if (staggerFrom === "random") {
-          const randomIndex = Math.floor(Math.random() * total);
-          return Math.abs(randomIndex - index) * staggerDuration;
         }
         return Math.abs(staggerFrom - index) * staggerDuration;
       },
@@ -149,60 +136,53 @@ const RotatingText = forwardRef(
 
     useEffect(() => {
       if (!auto) return;
-      const intervalId = setInterval(next, rotationInterval);
+      const intervalId = setInterval(() => {
+        if (!document.hidden) next();
+      }, rotationInterval);
       return () => clearInterval(intervalId);
     }, [next, rotationInterval, auto]);
 
+    const totalChars = elements.reduce((sum, word) => sum + word.characters.length, 0);
+
     return (
-      <motion.span
+      <span
         className={cn("flex flex-wrap whitespace-pre-wrap relative", mainClassName)}
         {...rest}
-        layout
-        transition={transition}
       >
         <span className="sr-only">{texts[currentTextIndex]}</span>
-        <AnimatePresence mode={animatePresenceMode} initial={animatePresenceInitial}>
-          <motion.span
-            key={currentTextIndex}
-            className={cn(
-              splitBy === "lines"
-                ? "flex flex-col w-full"
-                : "flex flex-wrap whitespace-pre-wrap relative"
-            )}
-            layout
-            aria-hidden="true"
-          >
-            {elements.map((wordObj, wordIndex, array) => {
-              const previousCharsCount = array
-                .slice(0, wordIndex)
-                .reduce((sum, word) => sum + word.characters.length, 0);
-              return (
-                <span key={wordIndex} className={cn("inline-flex", splitLevelClassName)}>
-                  {wordObj.characters.map((char, charIndex) => (
-                    <motion.span
+        <span
+          key={currentTextIndex}
+          className={cn(
+            splitBy === "lines"
+              ? "flex flex-col w-full"
+              : "flex flex-wrap whitespace-pre-wrap relative"
+          )}
+          aria-hidden="true"
+        >
+          {elements.map((wordObj, wordIndex, array) => {
+            const previousCharsCount = array
+              .slice(0, wordIndex)
+              .reduce((sum, word) => sum + word.characters.length, 0);
+            return (
+              <span key={wordIndex} className={cn("inline-flex", splitLevelClassName)}>
+                {wordObj.characters.map((char, charIndex) => {
+                  const delay = getStaggerDelay(previousCharsCount + charIndex, totalChars);
+                  return (
+                    <span
                       key={charIndex}
-                      initial={initial}
-                      animate={animate}
-                      exit={exit}
-                      transition={{
-                        ...transition,
-                        delay: getStaggerDelay(
-                          previousCharsCount + charIndex,
-                          array.reduce((sum, word) => sum + word.characters.length, 0)
-                        ),
-                      }}
-                      className={cn("inline-block", elementLevelClassName)}
+                      style={delay ? { animationDelay: `${delay}s` } : undefined}
+                      className={cn("inline-block rotating-text-word", elementLevelClassName)}
                     >
                       {char}
-                    </motion.span>
-                  ))}
-                  {wordObj.needsSpace && <span className="whitespace-pre"> </span>}
-                </span>
-              );
-            })}
-          </motion.span>
-        </AnimatePresence>
-      </motion.span>
+                    </span>
+                  );
+                })}
+                {wordObj.needsSpace && <span className="whitespace-pre"> </span>}
+              </span>
+            );
+          })}
+        </span>
+      </span>
     );
   }
 );

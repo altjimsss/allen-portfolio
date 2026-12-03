@@ -348,7 +348,8 @@ export default function ShapeGrid({
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
       const view = viewFor(s.tiltX, s.tiltY, width, height, s.cellSize);
-      let ratio = s.dpr ?? Math.min(window.devicePixelRatio || 1, 2);
+      const maxDpr = window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2;
+      let ratio = s.dpr ?? Math.min(window.devicePixelRatio || 1, maxDpr);
       const pixels = view.width * view.height * ratio * ratio;
       if (pixels > MAX_PIXELS) ratio *= Math.sqrt(MAX_PIXELS / pixels);
       state.width = width;
@@ -604,9 +605,19 @@ export default function ShapeGrid({
       }
     };
 
+    let lastDraw = 0;
     const frame = now => {
       state.raf = 0;
-      if (!state.alive) return;
+      if (!state.alive || !state.visible || document.hidden) {
+        state.last = 0;
+        return;
+      }
+      const hasInteractive = state.inside || state.lit.size > 0 || state.cascades.length > 0;
+      if (!hasInteractive && now - lastDraw < 32) {
+        state.raf = requestAnimationFrame(frame);
+        return;
+      }
+      lastDraw = now;
       const s = settingsRef.current;
       const dt = state.last ? Math.min(0.05, (now - state.last) / 1000) : 1 / 60;
       state.last = now;
@@ -709,10 +720,15 @@ export default function ShapeGrid({
     });
     visibility.observe(container);
 
+    const onVisibility = () => {
+      if (!document.hidden && state.visible) wake();
+    };
+
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
     window.addEventListener('blur', onLeave);
+    document.addEventListener('visibilitychange', onVisibility);
 
     engineRef.current = {
       redraw: () => {
@@ -734,6 +750,7 @@ export default function ShapeGrid({
       window.removeEventListener('pointerdown', onDown);
       document.documentElement.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('blur', onLeave);
+      document.removeEventListener('visibilitychange', onVisibility);
       engineRef.current = null;
     };
   }, []);
