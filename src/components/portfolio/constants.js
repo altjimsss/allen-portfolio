@@ -132,7 +132,7 @@ export const FEATURE_SECTIONS = [
   },
   {
     className: "four",
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Municipal_Hall_of_San_Pascual%2C_Batangas.jpg/800px-Municipal_Hall_of_San_Pascual%2C_Batangas.jpg",
+    image: "https://picsum.photos/seed/anomaly-tracker/1200/700",
     githubUrl: "https://github.com/Alvin-progg/anomaly-tracker",
     githubLabel: "github.com/Alvin-progg/anomaly-tracker",
     year: "2025",

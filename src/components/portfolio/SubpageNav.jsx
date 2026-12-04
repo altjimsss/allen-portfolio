@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import ThemeToggle from "../ui/ThemeToggle";
 import {
   CLIP_PATH,
   MENU_LOCATION,
@@ -172,6 +173,7 @@ export default function SubpageNav() {
                   </span>
                 ))}
               </div>
+              <ThemeToggle showLabel className="theme-toggle-btn--menu" />
             </div>
           </div>
           <div className="mn-menu_row">

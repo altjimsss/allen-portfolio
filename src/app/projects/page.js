@@ -30,8 +30,8 @@ export default function ProjectsPage() {
         count={`( ${PROJECTS.length} projects )`}
         bio="A complete archive of digital experiences, products, systems and experiments - from tourism platforms and real estate sites to full-scale management systems."
         scrollHint="Scroll to explore"
-        background="#FEFFFA"
-        foreground="#092742"
+        background="var(--background)"
+        foreground="var(--foreground)"
         showNav={false}
         className="hrh-title-case"
       />

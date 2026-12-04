@@ -1,15 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import RotatingText from "../ui/RotatingText";
 import ShapeGrid from "../ui/ShapeGrid";
+import ThemeToggle from "../ui/ThemeToggle";
 import HelixRibbonHero from "../ui/helix-ribbon-hero";
-import {
-  AboutContent,
-  ContactContent,
-  EventsContent,
-  ExpertiseContent,
-} from "./PageContent";
+import AboutServicesSection from "./AboutServicesSection";
 import LanyardBadge from "../ui/lanyard-badge";
 
 import {
@@ -141,9 +137,24 @@ function SocialIcon({ name }) {
   );
 }
 
+const subscribeTheme = (callback) => {
+  if (typeof window === "undefined") return () => {};
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => observer.disconnect();
+};
+const getDarkSnapshot = () =>
+  typeof document !== "undefined" &&
+  document.documentElement.classList.contains("dark");
+const getDarkServerSnapshot = () => false;
+
 export default function PortfolioView({ refs, handleMenuToggle }) {
   const [textLoading] = useState(false);
   const [projectsActive, setProjectsActive] = useState(false);
+  const isDark = useSyncExternalStore(subscribeTheme, getDarkSnapshot, getDarkServerSnapshot);
 
   const {
     containerRef,
@@ -266,6 +277,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
                   </span>
                 ))}
               </div>
+              <ThemeToggle showLabel className="theme-toggle-btn--menu" />
             </div>
           </div>
           <div className="mn-menu_row">
@@ -312,9 +324,9 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
               <ShapeGrid
                 shape="square"
                 direction="diagonal"
-                lineColor="rgba(9, 39, 66, 0.08)"
-                hoverColor="#092742"
-                hoverFillColor="#D2FA00"
+                lineColor={isDark ? "rgba(248, 250, 252, 0.08)" : "rgba(15, 23, 42, 0.08)"}
+                hoverColor={isDark ? "#f8fafc" : "#0f172a"}
+                hoverFillColor="#aff33e"
                 fillOpacity={0.18}
                 cellSize={40}
                 speed={0.5}
@@ -519,21 +531,32 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
               count={`( ${HELIX_PROJECTS.length} projects )`}
               bio="A complete archive of digital experiences, products, systems and experiments - from tourism platforms and real estate sites to full-scale management systems."
               scrollHint="Scroll to explore"
-              background="#FEFFFA"
-              foreground="#092742"
+              background="var(--background)"
+              foreground="var(--foreground)"
               active={projectsActive}
               showNav={false}
               className="hrh-title-case"
             />
           </div>
 
-          {/* Connected scroll: other pages flow below the project stack */}
+          {/* 9-band horizontal shutter wipe transition into About Us */}
+          <div className="about-shutter-overlay" aria-hidden="true">
+            {Array.from({ length: 9 }, (_, idx) => (
+              <div
+                key={idx}
+                className="about-shutter-band"
+                style={{
+                  top: `${(idx * 100) / 9}%`,
+                  height: "calc(100% / 9 + 0.5px)",
+                }}
+              />
+            ))}
+          </div>
+
+          {/* Connected scroll: About Us + Capabilities + Services */}
           <div ref={pagesDeckRef} className="connected-pages">
             <div ref={pagesScrollRef} className="connected-pages__scroll">
-              <ExpertiseContent />
-              <AboutContent />
-              <EventsContent />
-              <ContactContent />
+              <AboutServicesSection />
             </div>
           </div>
         </div>
