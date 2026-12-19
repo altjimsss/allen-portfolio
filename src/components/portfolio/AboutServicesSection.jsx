@@ -170,11 +170,6 @@ export default function AboutServicesSection() {
         </div>
       </section>
 
-      {/* Scroll-driven gradient hill that rises from Services over About */}
-      <div className="services-shutter-overlay" aria-hidden="true">
-        <div className="services-shutter-band" />
-      </div>
-
       <section id="services" className="zen-services-section">
         <div aria-hidden="true" className="zen-grid" />
         <div className="zen-section-container zen-services-inner">

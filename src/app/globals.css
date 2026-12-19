@@ -4307,35 +4307,6 @@ a.mn-nav_pill_link:hover {
   will-change: transform;
 }
 
-.services-shutter-overlay {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  z-index: 3;
-  pointer-events: none;
-  visibility: hidden;
-  opacity: 0;
-  overflow: hidden;
-}
-
-.services-shutter-band {
-  position: absolute;
-  inset: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(
-    ellipse 120% 100% at 50% 100%,
-    #aaff35 0%,
-    #caff78 32%,
-    rgba(231, 255, 202, 0.94) 60%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  clip-path: ellipse(150% var(--services-reveal-radius, 0%) at 50% 100%);
-  will-change: clip-path;
-}
-
 /* ── About Us + Capabilities + Services stack ── */
 .about-services-stack {
   position: relative;
@@ -4486,13 +4457,13 @@ a.mn-nav_pill_link:hover {
   content: "";
   pointer-events: none;
   background: radial-gradient(
-    ellipse 120% 100% at 50% 100%,
+    ellipse 120% 100% at 50% 0%,
     #aaff35 0%,
     #caff78 32%,
-    rgba(231, 255, 202, 0.94) 60%,
-    rgba(255, 255, 255, 0) 100%
+    #eaffce 70%,
+    #f7fff0 100%
   );
-  clip-path: ellipse(150% var(--services-reveal-radius) at 50% 100%);
+  clip-path: ellipse(150% var(--services-reveal-radius) at 50% 0%);
   will-change: clip-path;
 }
 
