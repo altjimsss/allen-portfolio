@@ -453,6 +453,10 @@ export default function Page() {
       let pagesTarget = 0;
       let pagesCurrent = 0;
       let pagesVelocity = 0;
+      let pagesSpringVel = 0;
+      let bandTargets = [];
+      let bandScales = [];
+      let bandVelocities = [];
       let pagesTopOverscroll = 0;
       let pagesOverscrollTimer = null;
       const getPagesMaxScroll = () =>
@@ -626,94 +630,88 @@ export default function Page() {
       }
 
       function applyPagesTransitionAndScroll(scrollPos) {
-        const vh = window.innerHeight || 866;
-        const transitionDist = vh;
-        const K = vh / 866;
-        const PITCH = 86.6;
-        const clampVal = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+        const transitionDist = window.innerHeight || 800;
         const shutterOverlay = projectsSection.querySelector(".about-shutter-overlay");
         const shutterBands = projectsSection.querySelectorAll(".about-shutter-band");
-        const aboutInner = pagesScroll.querySelector(".zen-about-inner");
-        const servicesSection = pagesScroll.querySelector("#services");
-        const servicesBands = pagesScroll.querySelectorAll(".services-shutter-band");
 
         if (scrollPos < transitionDist) {
-          const t = clampVal(scrollPos / transitionDist);
-          const r = scrollPos / K;
-          const heroScale = Math.max(0, 1 - r / 480);
-          const heroOpacity = Math.pow(clampVal(1 - r / 400), 1.5);
-
+          const t = Math.min(1, Math.max(0, scrollPos / transitionDist));
           gsap.set(helixScroll, {
-            scale: heroScale,
-            opacity: heroOpacity,
-            visibility: r >= 420 ? "hidden" : "visible",
-            filter: "none",
-            yPercent: 0,
+            scale: 1 - t * 0.62,
+            yPercent: -t * 28,
+            opacity: 1 - t * 0.45,
+            filter: t > 0.002 ? `blur(${(t * 20).toFixed(2)}px)` : "none",
             transformOrigin: "center center",
           });
           gsap.set(pagesDeck, { visibility: "visible", opacity: 1, yPercent: (1 - t) * 100 });
           gsap.set(pagesScroll, { y: 0 });
           updateAboutStatementChars(0);
-          if (aboutInner) aboutInner.style.filter = "none";
-          if (servicesBands.length) {
-            servicesBands.forEach((band) => {
-              band.style.height = "0px";
-            });
-          }
 
           if (shutterOverlay && shutterBands.length) {
             gsap.set(shutterOverlay, {
               visibility: t > 0 ? "visible" : "hidden",
               opacity: 1,
-              yPercent: 0,
+              yPercent: -t * 100,
             });
-            shutterBands.forEach((band, j) => {
-              const bottom = (819.4 - PITCH * j) * K;
-              const gap = clampVal((r - (135 + 33 * j)) * 0.3, 0, PITCH) * K;
-              band.style.top = `${bottom - gap}px`;
-              band.style.height = `${gap}px`;
+            const totalBands = shutterBands.length;
+            const staggerStep = totalBands > 1 ? 0.42 / (totalBands - 1) : 0;
+            const bandDuration = 1 - staggerStep * (totalBands - 1);
+            shutterBands.forEach((_, idx) => {
+              const revIdx = totalBands - 1 - idx;
+              const rawBandT = Math.min(1, Math.max(0, (t - revIdx * staggerStep) / bandDuration));
+              bandTargets[idx] = Math.pow(rawBandT, 1.35);
             });
           }
         } else {
           gsap.set(helixScroll, {
-            scale: 0,
-            opacity: 0,
-            visibility: "hidden",
-            filter: "none",
-            yPercent: 0,
+            scale: 0.38,
+            yPercent: -28,
+            opacity: 0.55,
+            filter: "blur(20px)",
             transformOrigin: "center center",
           });
           gsap.set(pagesDeck, { visibility: "visible", opacity: 1, yPercent: 0 });
           if (shutterOverlay) {
-            gsap.set(shutterOverlay, { visibility: "hidden", opacity: 0, yPercent: 0 });
+            gsap.set(shutterOverlay, { visibility: "hidden", opacity: 0 });
           }
+          bandTargets.fill(0);
+          bandScales.fill(0);
+          bandVelocities.fill(0);
           const contentScroll = scrollPos - transitionDist;
           gsap.set(pagesScroll, { y: -contentScroll });
           updateAboutStatementChars(contentScroll);
-
-          if (servicesSection) {
-            const svTop = servicesSection.offsetTop;
-            const u = (svTop - contentScroll) / K;
-            if (aboutInner) {
-              const blurPx = clampVal((757 - u) * 0.0242, 0, 8);
-              aboutInner.style.filter = blurPx > 0.02 ? `blur(${blurPx.toFixed(2)}px)` : "none";
-            }
-            if (servicesBands.length) {
-              servicesBands.forEach((band, j) => {
-                const topPos = svTop - PITCH * (j + 1) * K;
-                const gap = clampVal((510 - 30 * j - u) * 0.25, 0, PITCH) * K;
-                band.style.top = `${topPos}px`;
-                band.style.height = `${gap}px`;
-              });
-            }
-          }
         }
+      }
+
+      function stepShutterBandSprings(scrollPos) {
+        const transitionDist = window.innerHeight || 800;
+        if (scrollPos >= transitionDist) return false;
+        const shutterBands = projectsSection.querySelectorAll(".about-shutter-band");
+        if (!shutterBands.length) return false;
+
+        let anyActive = false;
+        shutterBands.forEach((band, idx) => {
+          const target = bandTargets[idx] ?? 0;
+          const current = bandScales[idx] ?? 0;
+          if (Math.abs(target - current) > 0.0005) {
+            const next = Math.max(0, Math.min(1, current + (target - current) * 0.075));
+            bandScales[idx] = next;
+            bandVelocities[idx] = 0;
+            gsap.set(band, { scaleY: next, transformOrigin: "bottom center" });
+            anyActive = true;
+          }
+        });
+        return anyActive;
       }
 
       function enterPages(initialDelta = 0) {
         if (animating.current) return;
         scrollVelocity = 0;
         pagesVelocity = Math.min(36, Math.max(0, initialDelta * 0.22));
+        pagesSpringVel = 0;
+        bandTargets = [];
+        bandScales = [];
+        bandVelocities = [];
         pagesTarget = Math.min(90, Math.max(0, initialDelta * 0.45));
         pagesCurrent = 0;
         pagesTopOverscroll = 0;
@@ -726,32 +724,17 @@ export default function Page() {
         const shutterOverlay = projectsSection.querySelector(".about-shutter-overlay");
         const shutterBands = projectsSection.querySelectorAll(".about-shutter-band");
         if (shutterOverlay) gsap.set(shutterOverlay, { visibility: "hidden", opacity: 0, yPercent: 0 });
-        if (shutterBands.length) {
-          shutterBands.forEach((band) => {
-            band.style.height = "0px";
-          });
-        }
-        const aboutInner = pagesScroll.querySelector(".zen-about-inner");
-        const servicesBands = pagesScroll.querySelectorAll(".services-shutter-band");
-        if (aboutInner) aboutInner.style.filter = "none";
-        if (servicesBands.length) {
-          servicesBands.forEach((band) => {
-            band.style.height = "0px";
-          });
-        }
-        gsap.set(helixScroll, {
-          scale: 1,
-          yPercent: 0,
-          opacity: 1,
-          visibility: "visible",
-          filter: "none",
-          transformOrigin: "center center",
-        });
+        if (shutterBands.length) gsap.set(shutterBands, { scaleY: 0 });
+        gsap.set(helixScroll, { scale: 1, yPercent: 0, opacity: 1, filter: "none", transformOrigin: "center center" });
         gsap.set(pagesDeck, { visibility: "hidden", yPercent: 100 });
         gsap.set(pagesScroll, { y: 0 });
         pagesTarget = 0;
         pagesCurrent = 0;
         pagesVelocity = 0;
+        pagesSpringVel = 0;
+        bandTargets = [];
+        bandScales = [];
+        bandVelocities = [];
         pagesTopOverscroll = 0;
         const maxScroll = getMaxScroll();
         const backStep = Math.max(-140, Math.min(0, initialDelta * 0.6));
@@ -794,14 +777,20 @@ export default function Page() {
         const maxScroll = transitionDist + getPagesMaxScroll();
         if (
           Math.abs(pagesVelocity) > 0.04 ||
+          Math.abs(pagesSpringVel) > 0.04 ||
           Math.abs(pagesTarget - pagesCurrent) > 0.04
         ) {
-          pagesVelocity *= 0.85;
+          pagesVelocity *= 0.82;
           pagesTarget += pagesVelocity;
           pagesTarget = Math.max(0, Math.min(maxScroll, pagesTarget));
-          pagesCurrent += (pagesTarget - pagesCurrent) * 0.14;
+
+          const springForce = (pagesTarget - pagesCurrent) * 0.14;
+          pagesSpringVel = (pagesSpringVel + springForce) * 0.68;
+          pagesCurrent = Math.max(0, Math.min(maxScroll, pagesCurrent + pagesSpringVel));
           applyPagesTransitionAndScroll(pagesCurrent);
         }
+
+        stepShutterBandSprings(pagesCurrent);
       };
 
       gsap.ticker.add(updatePagesScroll);
