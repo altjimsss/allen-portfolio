@@ -539,17 +539,10 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
             />
           </div>
 
-          {/* 9-band horizontal shutter wipe transition into About Us */}
+          {/* 10-band horizontal shutter wipe transition into About Us */}
           <div className="about-shutter-overlay" aria-hidden="true">
-            {Array.from({ length: 9 }, (_, idx) => (
-              <div
-                key={idx}
-                className="about-shutter-band"
-                style={{
-                  top: `${(idx * 100) / 9}%`,
-                  height: "calc(100% / 9 + 0.5px)",
-                }}
-              />
+            {Array.from({ length: 10 }, (_, idx) => (
+              <div key={idx} className="about-shutter-band" />
             ))}
           </div>
 

@@ -4302,9 +4302,9 @@ a.mn-nav_pill_link:hover {
   position: absolute;
   left: 0;
   width: 100%;
-  background: #000000;
-  transform: scaleY(0);
-  will-change: transform;
+  height: 0;
+  background: var(--background);
+  will-change: top, height;
 }
 
 /* ── About Us + Capabilities + Services stack ── */
