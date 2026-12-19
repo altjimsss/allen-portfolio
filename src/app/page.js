@@ -653,7 +653,7 @@ export default function Page() {
           servicesBandTargets.fill(0);
           servicesBandScales.fill(0);
           if (aboutInner) aboutInner.style.filter = "none";
-          if (aboutSection) gsap.set(aboutSection, { yPercent: 0, scale: 1, borderRadius: 0 });
+          if (aboutSection) gsap.set(aboutSection, { y: 0 });
           if (servicesOverlay) gsap.set(servicesOverlay, { visibility: "hidden", opacity: 0 });
           if (servicesBands.length) gsap.set(servicesBands, { scaleY: 0 });
           gsap.set(pagesDeck, { visibility: "visible", opacity: 1, yPercent: (1 - t) * 100 });
@@ -686,6 +686,8 @@ export default function Page() {
           bandVelocities.fill(0);
           const contentScroll = scrollPos - transitionDist;
           gsap.set(pagesScroll, { y: -contentScroll });
+          // Hold About in place while the following Services section scrolls over it.
+          if (aboutSection) gsap.set(aboutSection, { y: contentScroll });
           updateAboutStatementChars(contentScroll);
 
           if (servicesSection && servicesOverlay && servicesBands.length) {
@@ -724,18 +726,9 @@ export default function Page() {
         }
 
         const aboutInner = pagesScroll.querySelector(".zen-about-inner");
-        const aboutSection = pagesScroll.querySelector("#about");
         if (aboutInner && Math.abs(svTargetT - svCurrentT) > 0.0005) {
           svCurrentT += (svTargetT - svCurrentT) * 0.085;
           aboutInner.style.filter = svCurrentT > 0.002 ? `blur(${(svCurrentT * 14).toFixed(2)}px)` : "none";
-          if (aboutSection) {
-            gsap.set(aboutSection, {
-              yPercent: -svCurrentT * 7,
-              scale: 1 - svCurrentT * 0.045,
-              borderRadius: `${svCurrentT * 28}px`,
-              transformOrigin: "center top",
-            });
-          }
         }
 
         const transitionDist = window.innerHeight || 800;
@@ -801,7 +794,7 @@ export default function Page() {
         if (shutterOverlay) gsap.set(shutterOverlay, { visibility: "hidden", opacity: 0, yPercent: 0 });
         if (shutterBands.length) gsap.set(shutterBands, { scaleY: 0 });
         if (aboutInner) aboutInner.style.filter = "none";
-        if (aboutSection) gsap.set(aboutSection, { yPercent: 0, scale: 1, borderRadius: 0 });
+        if (aboutSection) gsap.set(aboutSection, { y: 0 });
         if (servicesOverlay) gsap.set(servicesOverlay, { visibility: "hidden", opacity: 0 });
         if (servicesBands.length) gsap.set(servicesBands, { scaleY: 0 });
         helixTargetT = 0;
