@@ -25,7 +25,7 @@ export default function ProjectsPage() {
         greeting="More of my"
         name="Projects"
         portrait="/profile-placeholder.svg"
-        portraitAlt="Projects showcase"
+        portraitAlt=""
         projects={PROJECTS}
         count={`( ${PROJECTS.length} projects )`}
         bio="A complete archive of digital experiences, products, systems and experiments - from tourism platforms and real estate sites to full-scale management systems."

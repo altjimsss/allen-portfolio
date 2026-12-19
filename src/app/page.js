@@ -637,9 +637,10 @@ export default function Page() {
         if (scrollPos < transitionDist) {
           const t = Math.min(1, Math.max(0, scrollPos / transitionDist));
           gsap.set(helixScroll, {
-            scale: 1 - t * 0.42,
-            opacity: 1 - t * 0.3,
-            filter: t > 0.002 ? `blur(${(t * 18).toFixed(2)}px)` : "none",
+            scale: 1 - t * 0.62,
+            yPercent: -t * 28,
+            opacity: 1 - t * 0.45,
+            filter: t > 0.002 ? `blur(${(t * 20).toFixed(2)}px)` : "none",
             transformOrigin: "center center",
           });
           gsap.set(pagesDeck, { visibility: "visible", opacity: 1, yPercent: (1 - t) * 100 });
@@ -663,9 +664,10 @@ export default function Page() {
           }
         } else {
           gsap.set(helixScroll, {
-            scale: 0.58,
-            opacity: 0.7,
-            filter: "blur(18px)",
+            scale: 0.38,
+            yPercent: -28,
+            opacity: 0.55,
+            filter: "blur(20px)",
             transformOrigin: "center center",
           });
           gsap.set(pagesDeck, { visibility: "visible", opacity: 1, yPercent: 0 });
@@ -723,7 +725,7 @@ export default function Page() {
         const shutterBands = projectsSection.querySelectorAll(".about-shutter-band");
         if (shutterOverlay) gsap.set(shutterOverlay, { visibility: "hidden", opacity: 0, yPercent: 0 });
         if (shutterBands.length) gsap.set(shutterBands, { scaleY: 0 });
-        gsap.set(helixScroll, { scale: 1, opacity: 1, filter: "none", transformOrigin: "center center" });
+        gsap.set(helixScroll, { scale: 1, yPercent: 0, opacity: 1, filter: "none", transformOrigin: "center center" });
         gsap.set(pagesDeck, { visibility: "hidden", yPercent: 100 });
         gsap.set(pagesScroll, { y: 0 });
         pagesTarget = 0;

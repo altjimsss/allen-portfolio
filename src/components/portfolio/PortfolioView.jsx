@@ -526,7 +526,7 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
               greeting="More of my"
               name="Projects"
               portrait="/profile-placeholder.svg"
-              portraitAlt="Projects showcase"
+              portraitAlt=""
               projects={HELIX_PROJECTS}
               count={`( ${HELIX_PROJECTS.length} projects )`}
               bio="A complete archive of digital experiences, products, systems and experiments - from tourism platforms and real estate sites to full-scale management systems."
