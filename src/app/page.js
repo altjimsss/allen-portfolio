@@ -633,6 +633,9 @@ export default function Page() {
         const clampVal = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
         const shutterOverlay = projectsSection.querySelector(".about-shutter-overlay");
         const shutterBands = projectsSection.querySelectorAll(".about-shutter-band");
+        const aboutInner = pagesScroll.querySelector(".zen-about-inner");
+        const servicesSection = pagesScroll.querySelector("#services");
+        const servicesBands = pagesScroll.querySelectorAll(".services-shutter-band");
 
         if (scrollPos < transitionDist) {
           const t = clampVal(scrollPos / transitionDist);
@@ -651,6 +654,12 @@ export default function Page() {
           gsap.set(pagesDeck, { visibility: "visible", opacity: 1, yPercent: (1 - t) * 100 });
           gsap.set(pagesScroll, { y: 0 });
           updateAboutStatementChars(0);
+          if (aboutInner) aboutInner.style.filter = "none";
+          if (servicesBands.length) {
+            servicesBands.forEach((band) => {
+              band.style.height = "0px";
+            });
+          }
 
           if (shutterOverlay && shutterBands.length) {
             gsap.set(shutterOverlay, {
@@ -681,6 +690,23 @@ export default function Page() {
           const contentScroll = scrollPos - transitionDist;
           gsap.set(pagesScroll, { y: -contentScroll });
           updateAboutStatementChars(contentScroll);
+
+          if (servicesSection) {
+            const svTop = servicesSection.offsetTop;
+            const u = (svTop - contentScroll) / K;
+            if (aboutInner) {
+              const blurPx = clampVal((757 - u) * 0.0242, 0, 8);
+              aboutInner.style.filter = blurPx > 0.02 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+            }
+            if (servicesBands.length) {
+              servicesBands.forEach((band, j) => {
+                const topPos = svTop - PITCH * (j + 1) * K;
+                const gap = clampVal((510 - 30 * j - u) * 0.25, 0, PITCH) * K;
+                band.style.top = `${topPos}px`;
+                band.style.height = `${gap}px`;
+              });
+            }
+          }
         }
       }
 
@@ -702,6 +728,14 @@ export default function Page() {
         if (shutterOverlay) gsap.set(shutterOverlay, { visibility: "hidden", opacity: 0, yPercent: 0 });
         if (shutterBands.length) {
           shutterBands.forEach((band) => {
+            band.style.height = "0px";
+          });
+        }
+        const aboutInner = pagesScroll.querySelector(".zen-about-inner");
+        const servicesBands = pagesScroll.querySelectorAll(".services-shutter-band");
+        if (aboutInner) aboutInner.style.filter = "none";
+        if (servicesBands.length) {
+          servicesBands.forEach((band) => {
             band.style.height = "0px";
           });
         }

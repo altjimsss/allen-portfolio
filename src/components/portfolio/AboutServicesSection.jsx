@@ -110,19 +110,20 @@ export default function AboutServicesSection() {
   return (
     <div className="about-services-stack">
       <section id="about" aria-labelledby="about-title" className="zen-about-section">
-        <div className="zen-section-container">
-          <h2 id="about-title" className="zen-section-title">
-            About us
-          </h2>
-          <div className="zen-section-gap">
-            <p className="text-gradient-scroll zen-statement">
-              <span className="sr-only">{STATEMENT}</span>
-              <span aria-hidden="true">{renderStatementWords()}</span>
-            </p>
+        <div className="zen-about-inner">
+          <div className="zen-section-container">
+            <h2 id="about-title" className="zen-section-title">
+              About us
+            </h2>
+            <div className="zen-section-gap">
+              <p className="text-gradient-scroll zen-statement">
+                <span className="sr-only">{STATEMENT}</span>
+                <span aria-hidden="true">{renderStatementWords()}</span>
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div id="capabilities" role="group" aria-label="Our capabilities" className="zen-capabilities">
+          <div id="capabilities" role="group" aria-label="Our capabilities" className="zen-capabilities">
           <ul className="sr-only">
             <li>UI/UX Design &amp; Prototyping</li>
             <li>Creative Development</li>
@@ -166,7 +167,14 @@ export default function AboutServicesSection() {
             ))}
           </div>
         </div>
+        </div>
       </section>
+
+      <div className="services-shutter-overlay" aria-hidden="true">
+        {Array.from({ length: 10 }, (_, idx) => (
+          <div key={idx} className="services-shutter-band" />
+        ))}
+      </div>
 
       <section id="services" className="zen-services-section">
         <div aria-hidden="true" className="zen-grid" />
