@@ -170,18 +170,9 @@ export default function AboutServicesSection() {
         </div>
       </section>
 
-      {/* 9-band white horizontal shutter wipe transition into Services */}
+      {/* Scroll-driven gradient hill that rises from Services over About */}
       <div className="services-shutter-overlay" aria-hidden="true">
-        {Array.from({ length: 9 }, (_, idx) => (
-          <div
-            key={idx}
-            className="services-shutter-band"
-            style={{
-              top: `${(idx * 100) / 9}%`,
-              height: "calc(100% / 9 + 0.5px)",
-            }}
-          />
-        ))}
+        <div className="services-shutter-band" />
       </div>
 
       <section id="services" className="zen-services-section">
