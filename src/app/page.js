@@ -640,6 +640,7 @@ export default function Page() {
         const shutterOverlay = projectsSection.querySelector(".about-shutter-overlay");
         const shutterBands = projectsSection.querySelectorAll(".about-shutter-band");
         const aboutInner = pagesScroll.querySelector(".zen-about-inner");
+        const aboutSection = pagesScroll.querySelector("#about");
         const servicesSection = pagesScroll.querySelector("#services");
         const servicesOverlay = pagesScroll.querySelector(".services-shutter-overlay");
         const servicesBands = pagesScroll.querySelectorAll(".services-shutter-band");
@@ -652,6 +653,7 @@ export default function Page() {
           servicesBandTargets.fill(0);
           servicesBandScales.fill(0);
           if (aboutInner) aboutInner.style.filter = "none";
+          if (aboutSection) gsap.set(aboutSection, { yPercent: 0, scale: 1, borderRadius: 0 });
           if (servicesOverlay) gsap.set(servicesOverlay, { visibility: "hidden", opacity: 0 });
           if (servicesBands.length) gsap.set(servicesBands, { scaleY: 0 });
           gsap.set(pagesDeck, { visibility: "visible", opacity: 1, yPercent: (1 - t) * 100 });
@@ -688,12 +690,14 @@ export default function Page() {
 
           if (servicesSection && servicesOverlay && servicesBands.length) {
             const svTop = servicesSection.offsetTop;
-            const svT = Math.min(1, Math.max(0, (contentScroll - (svTop - transitionDist)) / transitionDist));
+            const startScroll = Math.max(0, svTop - transitionDist);
+            const svSpan = Math.max(1, svTop - startScroll);
+            const svT = Math.min(1, Math.max(0, (contentScroll - startScroll) / svSpan));
             svTargetT = svT;
             gsap.set(servicesOverlay, {
               visibility: svT > 0 ? "visible" : "hidden",
               opacity: 1,
-              y: contentScroll,
+              y: svTop - transitionDist,
             });
             const totalBands = servicesBands.length;
             const staggerStep = totalBands > 1 ? 0.42 / (totalBands - 1) : 0;
@@ -720,9 +724,18 @@ export default function Page() {
         }
 
         const aboutInner = pagesScroll.querySelector(".zen-about-inner");
+        const aboutSection = pagesScroll.querySelector("#about");
         if (aboutInner && Math.abs(svTargetT - svCurrentT) > 0.0005) {
           svCurrentT += (svTargetT - svCurrentT) * 0.085;
           aboutInner.style.filter = svCurrentT > 0.002 ? `blur(${(svCurrentT * 14).toFixed(2)}px)` : "none";
+          if (aboutSection) {
+            gsap.set(aboutSection, {
+              yPercent: -svCurrentT * 7,
+              scale: 1 - svCurrentT * 0.045,
+              borderRadius: `${svCurrentT * 28}px`,
+              transformOrigin: "center top",
+            });
+          }
         }
 
         const transitionDist = window.innerHeight || 800;
@@ -782,11 +795,13 @@ export default function Page() {
         const shutterOverlay = projectsSection.querySelector(".about-shutter-overlay");
         const shutterBands = projectsSection.querySelectorAll(".about-shutter-band");
         const aboutInner = pagesScroll.querySelector(".zen-about-inner");
+        const aboutSection = pagesScroll.querySelector("#about");
         const servicesOverlay = pagesScroll.querySelector(".services-shutter-overlay");
         const servicesBands = pagesScroll.querySelectorAll(".services-shutter-band");
         if (shutterOverlay) gsap.set(shutterOverlay, { visibility: "hidden", opacity: 0, yPercent: 0 });
         if (shutterBands.length) gsap.set(shutterBands, { scaleY: 0 });
         if (aboutInner) aboutInner.style.filter = "none";
+        if (aboutSection) gsap.set(aboutSection, { yPercent: 0, scale: 1, borderRadius: 0 });
         if (servicesOverlay) gsap.set(servicesOverlay, { visibility: "hidden", opacity: 0 });
         if (servicesBands.length) gsap.set(servicesBands, { scaleY: 0 });
         helixTargetT = 0;
