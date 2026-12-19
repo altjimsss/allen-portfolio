@@ -660,8 +660,7 @@ export default function Page() {
           if (aboutInner) aboutInner.style.filter = "none";
           if (aboutSection) gsap.set(aboutSection, { y: 0 });
           if (servicesOverlay) gsap.set(servicesOverlay, { visibility: "hidden", opacity: 0 });
-          if (servicesBands.length) gsap.set(servicesBands, { "--services-reveal-radius": "0%" });
-          if (servicesSection) gsap.set(servicesSection, { "--services-reveal-radius": "0%" });
+          if (servicesBands.length) gsap.set(servicesBands, { scaleY: 0 });
           gsap.set(pagesDeck, { visibility: "visible", opacity: 1, yPercent: (1 - t) * 100 });
           gsap.set(pagesScroll, { y: 0 });
           updateAboutStatementChars(0);
@@ -753,7 +752,6 @@ export default function Page() {
             }
           });
         } else {
-          const servicesSection = pagesScroll.querySelector("#services");
           const servicesBands = pagesScroll.querySelectorAll(".services-shutter-band");
           servicesBands.forEach((band, idx) => {
             const target = servicesBandTargets[idx] ?? 0;
@@ -761,11 +759,7 @@ export default function Page() {
             if (Math.abs(target - current) > 0.0005) {
               const next = Math.max(0, Math.min(1, current + (target - current) * 0.075));
               servicesBandScales[idx] = next;
-              const revealRadius = `${next * 155}%`;
-              gsap.set(band, { "--services-reveal-radius": revealRadius });
-              if (servicesSection) {
-                gsap.set(servicesSection, { "--services-reveal-radius": revealRadius });
-              }
+              gsap.set(band, { scaleY: next, transformOrigin: "bottom center" });
               anyActive = true;
             }
           });
@@ -800,7 +794,6 @@ export default function Page() {
         const shutterBands = projectsSection.querySelectorAll(".about-shutter-band");
         const aboutInner = pagesScroll.querySelector(".zen-about-inner");
         const aboutSection = pagesScroll.querySelector("#about");
-        const servicesSection = pagesScroll.querySelector("#services");
         const servicesOverlay = pagesScroll.querySelector(".services-shutter-overlay");
         const servicesBands = pagesScroll.querySelectorAll(".services-shutter-band");
         if (shutterOverlay) gsap.set(shutterOverlay, { visibility: "hidden", opacity: 0, yPercent: 0 });
@@ -808,8 +801,7 @@ export default function Page() {
         if (aboutInner) aboutInner.style.filter = "none";
         if (aboutSection) gsap.set(aboutSection, { y: 0 });
         if (servicesOverlay) gsap.set(servicesOverlay, { visibility: "hidden", opacity: 0 });
-        if (servicesBands.length) gsap.set(servicesBands, { "--services-reveal-radius": "0%" });
-        if (servicesSection) gsap.set(servicesSection, { "--services-reveal-radius": "0%" });
+        if (servicesBands.length) gsap.set(servicesBands, { scaleY: 0 });
         helixTargetT = 0;
         helixCurrentT = 0;
         svTargetT = 0;
