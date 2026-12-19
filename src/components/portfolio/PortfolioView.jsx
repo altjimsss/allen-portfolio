@@ -523,10 +523,10 @@ export default function PortfolioView({ refs, handleMenuToggle }) {
         <div ref={projectsSectionRef} className="projects-section">
           <div ref={helixScrollRef} className="projects-helix-scroll">
             <HelixRibbonHero
-              greeting="From Vision"
-              name="to Reality"
+              greeting="More of my"
+              name="Projects"
               portrait="/profile-placeholder.svg"
-              portraitAlt="Profile photo placeholder"
+              portraitAlt="Projects showcase"
               projects={HELIX_PROJECTS}
               count={`( ${HELIX_PROJECTS.length} projects )`}
               bio="A complete archive of digital experiences, products, systems and experiments - from tourism platforms and real estate sites to full-scale management systems."
