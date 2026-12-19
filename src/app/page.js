@@ -625,12 +625,7 @@ export default function Page() {
       function updateAboutStatementChars(scrollY) {
         const chars = pagesScroll.querySelectorAll(".text-gradient-foreground");
         if (!chars.length) return;
-        const servicesSection = pagesScroll.querySelector("#services");
-        const transitionDist = window.innerHeight || 800;
-        const aboutRevealEnd = servicesSection
-          ? Math.max(1, servicesSection.offsetTop - transitionDist)
-          : 420;
-        const progress = Math.min(1, Math.max(0, scrollY / aboutRevealEnd));
+        const progress = Math.min(1, Math.max(0, scrollY / 420));
         chars.forEach((el) => {
           const start = parseFloat(el.dataset.start || "0");
           const end = parseFloat(el.dataset.end || "1");
